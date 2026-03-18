@@ -1,0 +1,159 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import { BackgroundPaths } from "../components/ui/background-paths";
+import ProjectCard from "../components/ProjectCard.astro";
+import { GITHUB_USERNAME, FEATURED_REPOS } from "../config/projects";
+
+interface GitHubRepo {
+  name: string;
+  description: string | null;
+  stargazers_count: number;
+  language: string | null;
+  html_url: string;
+}
+
+interface Project {
+  name: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  url: string;
+}
+
+function formatName(repo: string): string {
+  return repo
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function extractReadmeDescription(base64Content: string): string | null {
+  let text: string;
+  try {
+    text = atob(base64Content);
+  } catch {
+    return null;
+  }
+
+  const lines = text.split("\n");
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("#")) continue;
+    if (/^[-*_]{3,}$/.test(line)) continue;
+    if (line.startsWith("<") || line.startsWith("<!--")) continue;
+    if (/!\[.*?\]\(.*?(shields\.io|badge|img\.shields).*?\)/.test(line)) continue;
+    if (/^\[!\[/.test(line)) continue;
+
+    // Strip inline markdown
+    const prose = line
+      .replace(/\*\*(.+?)\*\*/g, "$1")
+      .replace(/__(.+?)__/g, "$1")
+      .replace(/\*(.+?)\*/g, "$1")
+      .replace(/_(.+?)_/g, "$1")
+      .replace(/`(.+?)`/g, "$1")
+      .replace(/\[(.+?)\]\(.+?\)/g, "$1")
+      .trim();
+
+    if (prose.length > 20) return prose;
+  }
+  return null;
+}
+
+async function fetchProject(username: string, repo: string): Promise<Project | null> {
+  try {
+    const base = `https://api.github.com/repos/${username}/${repo}`;
+    const [repoRes, readmeRes] = await Promise.all([
+      fetch(base, { headers: { Accept: "application/vnd.github+json" } }),
+      fetch(`${base}/readme`, { headers: { Accept: "application/vnd.github+json" } }),
+    ]);
+
+    if (!repoRes.ok) return null;
+    const repoData: GitHubRepo = await repoRes.json();
+
+    let description: string | null = repoData.description;
+    if (readmeRes.ok) {
+      const readmeData = await readmeRes.json();
+      const prose = extractReadmeDescription(readmeData.content ?? "");
+      if (prose) description = prose;
+    }
+
+    return {
+      name: formatName(repo),
+      description,
+      language: repoData.language,
+      stars: repoData.stargazers_count,
+      url: repoData.html_url,
+    };
+  } catch {
+    return null;
+  }
+}
+
+const projects = (
+  await Promise.all(FEATURED_REPOS.map((repo) => fetchProject(GITHUB_USERNAME, repo)))
+).filter((p): p is Project => p !== null);
+---
+
+<Layout title="Jordan Avelar — Full-Stack Developer">
+  <Nav />
+
+  <!-- Hero -->
+  <BackgroundPaths title="Jordan Avelar" client:load />
+
+  <main class="max-w-5xl mx-auto px-6 pt-16 pb-24 space-y-32">
+
+    <!-- About -->
+    <section id="about" class="space-y-4">
+      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">About</h2>
+      <p class="text-base text-secondary max-w-2xl leading-relaxed">
+        Placeholder — add your story here.
+      </p>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="space-y-6">
+      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">Projects</h2>
+      {projects.length > 0 ? (
+        <div class="grid sm:grid-cols-2 gap-4">
+          {projects.map((p) => (
+            <ProjectCard
+              name={p.name}
+              description={p.description}
+              language={p.language}
+              stars={p.stars}
+              url={p.url}
+            />
+          ))}
+        </div>
+      ) : (
+        <p class="text-base text-secondary">Projects coming soon.</p>
+      )}
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="space-y-4">
+      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">Contact</h2>
+      <p class="text-base text-secondary max-w-xl leading-relaxed">
+        Open to new opportunities. Reach out and I'll get back to you.
+      </p>
+      <a
+        href="mailto:javelar@uwo.ca"
+        class="inline-block text-accent hover:underline underline-offset-4 font-medium"
+      >
+        javelar@uwo.ca
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-border">
+    <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between text-xs text-secondary">
+      <span>© {new Date().getFullYear()} Jordan Avelar</span>
+      <div class="flex gap-4">
+        <a href="https://github.com/AvelarJ" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
+        <a href="https://linkedin.com/in/jordan-avelar" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</Layout>

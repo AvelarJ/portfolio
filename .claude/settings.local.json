@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/jordo/ui-ux-pro-max-skill/**)",
+      "Bash(python3 src/ui-ux-pro-max/scripts/search.py \"portfolio\" --domain product --stack astro)",
+      "Bash(cd:*)",
+      "Read(//c/Users/jordo/Repos/**)",
+      "Bash(npm create:*)"
+    ]
+  }
+}

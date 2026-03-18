@@ -1,0 +1,31 @@
+---
+interface Props {
+  name: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  url: string;
+}
+
+const { name, description, language, stars, url } = Astro.props;
+---
+
+<a
+  href={url}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="block p-5 rounded-lg border border-border bg-background hover:bg-muted transition-colors"
+>
+  <h3 class="font-medium text-primary">{name}</h3>
+  {description && (
+    <p class="mt-1 text-sm text-secondary leading-relaxed">{description}</p>
+  )}
+  <div class="mt-3 flex gap-2 items-center">
+    {language && (
+      <span class="text-xs px-2 py-0.5 rounded bg-muted text-secondary">{language}</span>
+    )}
+    {stars > 0 && (
+      <span class="text-xs text-secondary">★ {stars}</span>
+    )}
+  </div>
+</a>

@@ -1,0 +1,18 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<header class="fixed top-0 inset-x-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
+  <nav class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+    <a href="/" class="font-semibold tracking-tight text-primary">
+      Jordan Avelar
+    </a>
+
+    <div class="flex items-center gap-6">
+      <a href="#about" class="text-sm text-secondary hover:text-foreground transition-colors">About</a>
+      <a href="#projects" class="text-sm text-secondary hover:text-foreground transition-colors">Projects</a>
+      <a href="#contact" class="text-sm text-secondary hover:text-foreground transition-colors">Contact</a>
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>

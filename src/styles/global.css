@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design Tokens ── */
+:root {
+  --color-background:           #fafafa;
+  --color-foreground:           #09090b;
+  --color-primary:              #18181b;
+  --color-primary-foreground:   #fafafa;
+  --color-secondary:            #3f3f46;
+  --color-secondary-foreground: #fafafa;
+  --color-accent:               #2563eb;
+  --color-accent-foreground:    #ffffff;
+  --color-muted:                #e8ecf0;
+  --color-muted-foreground:     #64748b;
+  --color-border:               #e4e4e7;
+  --color-input:                #e4e4e7;
+  --color-ring:                 #18181b;
+  --color-destructive:          #dc2626;
+  --color-destructive-foreground: #ffffff;
+}
+
+[data-theme="dark"] {
+  --color-background:           #09090b;
+  --color-foreground:           #fafafa;
+  --color-primary:              #ffffff;
+  --color-primary-foreground:   #09090b;
+  --color-secondary:            #a1a1aa;
+  --color-secondary-foreground: #09090b;
+  --color-accent:               #2563eb;
+  --color-accent-foreground:    #ffffff;
+  --color-muted:                #27272a;
+  --color-muted-foreground:     #a1a1aa;
+  --color-border:               #3f3f46;
+  --color-input:                #3f3f46;
+  --color-ring:                 #ffffff;
+  --color-destructive:          #ef4444;
+  --color-destructive-foreground: #ffffff;
+}
+
+/* ── Base ── */
+html {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: "Inter", sans-serif;
+  scroll-behavior: smooth;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body {
+  @apply antialiased;
+}
