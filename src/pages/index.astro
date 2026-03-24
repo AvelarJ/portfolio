@@ -63,9 +63,13 @@ function extractReadmeDescription(base64Content: string): string | null {
 async function fetchProject(username: string, repo: string): Promise<Project | null> {
   try {
     const base = `https://api.github.com/repos/${username}/${repo}`;
+    const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
+    if (import.meta.env.GITHUB_TOKEN) {
+      headers["Authorization"] = `Bearer ${import.meta.env.GITHUB_TOKEN}`;
+    }
     const [repoRes, readmeRes] = await Promise.all([
-      fetch(base, { headers: { Accept: "application/vnd.github+json" } }),
-      fetch(`${base}/readme`, { headers: { Accept: "application/vnd.github+json" } }),
+      fetch(base, { headers }),
+      fetch(`${base}/readme`, { headers }),
     ]);
 
     if (!repoRes.ok) return null;
@@ -159,7 +163,8 @@ const projects = (
       <div class="flex gap-4">
         <a href="https://github.com/AvelarJ" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
         <a href="https://linkedin.com/in/jordan-avelar" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">LinkedIn</a>
-        <a href="public/Jordan_Avelar_Resume.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Resume</a>
+        <a href="/Jordan_Avelar_Resume.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Resume</a>
+        <!-- Current path on RBPI can just be off / as files are saved to dist automatically by astro -->
       </div>
     </div>
   </footer>
