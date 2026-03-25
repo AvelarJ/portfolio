@@ -1,0 +1,89 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+
+const sections = [
+  {
+    heading: "Languages & Frameworks",
+    items: [
+      { name: "Python", note: "Data science, scripting, and backend services" },
+      { name: "Go", note: "Backend APIs and CLI tooling" },
+      { name: "C++", note: "Systems programming" },
+      { name: "Java", note: "Object-oriented design and academic foundations" },
+      { name: "TypeScript", note: "Type-safe frontend and Node tooling" },
+      { name: "React", note: "Component-based UI development" },
+    ],
+  },
+  {
+    heading: "Editor",
+    items: [
+      { name: "Visual Studio Code", note: "Daily driver for everything" },
+      { name: "Jupyter Notebooks", note: "Data exploration and ML experimentation" },
+    ],
+  },
+  {
+    heading: "Terminal & Environment",
+    items: [
+      { name: "Windows Terminal", note: "Primary terminal on Windows" },
+      { name: "WSL", note: "Linux environment for dev work on Windows" },
+    ],
+  },
+  {
+    heading: "Tools",
+    items: [
+      { name: "Git & GitHub", note: "Version control and project hosting" },
+      { name: "Docker", note: "Containerised development and deployment" },
+      { name: "npm", note: "JavaScript package management" },
+      { name: "uv", note: "Fast Python package and project manager" },
+    ],
+  },
+  {
+    heading: "Hardware",
+    items: [
+      { name: "Windows PC", note: "Custom desktop build" },
+    ],
+  },
+];
+---
+
+<Layout title="Uses — Jordan Avelar" description="The tools and tech I use day-to-day.">
+  <Nav />
+
+  <main id="main-content" class="max-w-2xl mx-auto px-6 pt-32 pb-24">
+
+    <!-- Page header -->
+    <div class="space-y-3 mb-16" data-animate>
+      <h1 class="text-2xl font-semibold text-primary tracking-tight">Uses</h1>
+      <p class="text-base text-secondary leading-relaxed">
+        The tools, languages, and hardware I reach for day-to-day.
+      </p>
+    </div>
+
+    <!-- Sections -->
+    <div class="space-y-12">
+      {sections.map((section, si) => (
+        <section class="space-y-4" data-animate style={`--delay: ${si * 60}ms`}>
+          <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">
+            {section.heading}
+          </h2>
+          <ul class="space-y-3">
+            {section.items.map((item) => (
+              <li class="flex items-baseline gap-4 py-2 border-b border-border last:border-0">
+                <span class="text-sm font-medium text-primary shrink-0">{item.name}</span>
+                <span class="text-sm text-secondary">{item.note}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+  </main>
+
+  <footer class="border-t border-border">
+    <div class="max-w-2xl mx-auto px-6 h-14 flex items-center justify-between text-xs text-secondary">
+      <a href="/" class="hover:text-foreground transition-colors">← Back home</a>
+      <span>© {new Date().getFullYear()} Jordan Avelar - All rights reserved.</span>
+    </div>
+  </footer>
+</Layout>

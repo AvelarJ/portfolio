@@ -2,17 +2,39 @@
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
-<header class="fixed top-0 inset-x-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:border focus:border-border focus:rounded-md focus:text-sm">
+  Skip to content
+</a>
+
+<header id="site-nav" class="fixed top-0 inset-x-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm transition-transform duration-300">
   <nav class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
     <a href="/" class="font-semibold tracking-tight text-primary">
-      Jordan Avelar
+      JA
     </a>
 
     <div class="flex items-center gap-6">
       <a href="#about" class="text-sm text-secondary hover:text-foreground transition-colors">About</a>
+      <a href="#experience" class="text-sm text-secondary hover:text-foreground transition-colors">Experience</a>
       <a href="#projects" class="text-sm text-secondary hover:text-foreground transition-colors">Projects</a>
       <a href="#contact" class="text-sm text-secondary hover:text-foreground transition-colors">Contact</a>
       <ThemeToggle />
     </div>
   </nav>
 </header>
+
+<script>
+  const nav = document.getElementById("site-nav");
+  let lastY = 0;
+
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (y < 80) {
+      nav?.style.setProperty("transform", "translateY(0)");
+    } else if (y > lastY) {
+      nav?.style.setProperty("transform", "translateY(-100%)");
+    } else {
+      nav?.style.setProperty("transform", "translateY(0)");
+    }
+    lastY = y;
+  }, { passive: true });
+</script>

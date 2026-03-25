@@ -6,7 +6,10 @@
       "Bash(cd:*)",
       "Read(//c/Users/jordo/Repos/**)",
       "Bash(npm create:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(curl:*)",
+      "Bash(sort -t'|' -k1,1 -k2,2)"
     ]
   }
 }

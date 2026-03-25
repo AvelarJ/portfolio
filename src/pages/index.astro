@@ -3,6 +3,8 @@ import Layout from "../layouts/Layout.astro";
 import Nav from "../components/Nav.astro";
 import { BackgroundPaths } from "../components/ui/background-paths";
 import ProjectCard from "../components/ProjectCard.astro";
+import InteractiveHoverButton from "../components/ui/interactive-hover-button";
+import ContactForm from "../components/ContactForm";
 import { GITHUB_USERNAME, FEATURED_REPOS } from "../config/projects";
 
 interface GitHubRepo {
@@ -103,37 +105,67 @@ const projects = (
   <Nav />
 
   <!-- Hero -->
-  <BackgroundPaths title="Jordan Avelar" client:load />
+  <BackgroundPaths title="Jordan Avelar" sub_title="Full-Stack Developer" client:load />
 
-  <main class="max-w-5xl mx-auto px-6 pt-16 pb-24 space-y-32">
+  <main id="main-content" class="max-w-5xl mx-auto px-6 pt-16 pb-24 space-y-32">
 
     <!-- About -->
-    <section id="about" class="space-y-4">
+    <section id="about" class="space-y-4" data-animate>
       <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">About</h2>
-      <p class="text-base text-secondary max-w-2xl leading-relaxed">
-        My name is Jordan Avelar, I'm a Computer Science graduate from Western University with a passion for building impactful software.
-        I have full-stack experience with a focus on the backend side of things, as well as a strong foundation in data science and machine learning.
-        <br><br> 
-        I have recently been broadening my portfolio <b>(See below)</b> and am always improving my skills and design sense/mindset to constantly strive
-        for top of the line quality in my work.
-        <br><br>
-        Please feel free to take a look at my resume <b>(Link at bottom of the page)</b> and reach out if you have any questions or opportunities you'd like to discuss!
-      </p>
+      <div class="space-y-4 text-base text-secondary max-w-2xl leading-relaxed">
+        <p>
+          I'm Jordan Avelar, a Computer Science graduate from Western University with a focus on full-stack development and a strong foundation in data science and machine learning.
+        </p>
+        <p>
+          I care about building software that is both functional and well-crafted — recently I've been sharpening my design sensibility alongside my engineering skills.
+        </p>
+        <p>
+          Take a look at my work below, or grab a copy of my <a href="/Jordan_Avelar_Resume.pdf" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline underline-offset-4">resume</a> — and feel free to reach out if you'd like to connect.
+        </p>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience" class="space-y-6">
+      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase" data-animate>Experience</h2>
+      <ol class="relative border-l border-border space-y-8 ml-2">
+        {[
+          { year: "2018", text: "Started CS classes in high school" },
+          { year: "2019", text: "Enrolled in Computer Science — Western University" },
+          { year: "2022", text: "Work term as Data Analyst / Developer — Statistics Canada" },
+          { year: "2023", text: "Graduated with a B.S. in Computer Science — Western University" },
+          { year: "2023-2024", text: "Full-time contract — Statistics Canada" },
+          { year: "2024-2025", text: "Service Coordinator — CF Industrial" },
+        ].map((entry, i) => (
+          <li class="pl-6 relative" data-animate style={`--delay: ${i * 80}ms`}>
+            <span class="absolute left-0 top-1.5 -translate-x-1/2 w-2 h-2 rounded-full bg-border ring-2 ring-background" />
+            <time class="font-mono text-xs text-secondary">{entry.year}</time>
+            <p class="mt-0.5 text-sm text-secondary leading-relaxed">{entry.text}</p>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <!-- Projects -->
     <section id="projects" class="space-y-6">
-      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">Projects</h2>
+      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase" data-animate>Projects</h2>
       {projects.length > 0 ? (
         <div class="grid sm:grid-cols-2 gap-4">
-          {projects.map((p) => (
-            <ProjectCard
-              name={p.name}
-              description={p.description}
-              language={p.language}
-              stars={p.stars}
-              url={p.url}
-            />
+          {projects.map((p, i) => (
+            <div
+              data-animate
+              style={`--delay: ${i * 80}ms`}
+              class={i === 0 ? "sm:col-span-2" : ""}
+            >
+              <ProjectCard
+                name={p.name}
+                description={p.description}
+                language={p.language}
+                stars={p.stars}
+                url={p.url}
+                featured={i === 0}
+              />
+            </div>
           ))}
         </div>
       ) : (
@@ -141,26 +173,29 @@ const projects = (
       )}
     </section>
 
+    <!-- Uses CTA -->
+    <div class="flex justify-center" data-animate>
+      <InteractiveHoverButton href="/uses" text="View my setup" client:load />
+    </div>
+
     <!-- Contact -->
-    <section id="contact" class="space-y-4">
+    <section id="contact" class="space-y-6" data-animate>
       <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">Contact</h2>
-      <p class="text-base text-secondary max-w-xl leading-relaxed">
-        Open to new opportunities. Reach out and I'll get back to you.
+      <p class="text-base text-secondary max-w-lg leading-relaxed">
+        Open to new opportunities. Fill out the form or email me directly at{' '}
+        <a href="mailto:javelar@uwo.ca" class="text-accent hover:underline underline-offset-4">javelar@uwo.ca</a>
       </p>
-      <a
-        href="mailto:javelar@uwo.ca"
-        class="inline-block text-accent hover:underline underline-offset-4 font-medium"
-      >
-        javelar@uwo.ca
-      </a>
+      <br>
+      <ContactForm client:load />
     </section>
 
   </main>
 
   <footer class="border-t border-border">
     <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between text-xs text-secondary">
-      <span>© {new Date().getFullYear()} Jordan Avelar</span>
+      <span>© {new Date().getFullYear()} Jordan Avelar - All rights reserved.</span>
       <div class="flex gap-4">
+        <a href="/uses" class="hover:text-foreground transition-colors">Uses</a>
         <a href="https://github.com/AvelarJ" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
         <a href="https://linkedin.com/in/jordan-avelar" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">LinkedIn</a>
         <a href="/Jordan_Avelar_Resume.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Resume</a>
