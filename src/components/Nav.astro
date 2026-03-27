@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
+import NavMenu from "./NavMenu";
 ---
 
 <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:border focus:border-border focus:rounded-md focus:text-sm">
@@ -12,11 +13,8 @@ import ThemeToggle from "./ThemeToggle.astro";
       JA
     </a>
 
-    <div class="flex items-center gap-6">
-      <a href="#about" class="text-sm text-secondary hover:text-foreground transition-colors">About</a>
-      <a href="#experience" class="text-sm text-secondary hover:text-foreground transition-colors">Experience</a>
-      <a href="#projects" class="text-sm text-secondary hover:text-foreground transition-colors">Projects</a>
-      <a href="#contact" class="text-sm text-secondary hover:text-foreground transition-colors">Contact</a>
+    <div class="flex items-center gap-1">
+      <NavMenu client:load />
       <ThemeToggle />
     </div>
   </nav>
