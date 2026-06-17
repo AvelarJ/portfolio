@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build stage: compile the Astro static site ----
-FROM node:22-alpine AS build
+# Pin to the builder's NATIVE arch ($BUILDPLATFORM = amd64 on the runner) so
+# npm/Node run natively instead of under slow, crash-prone arm64 emulation.
+# The output is static HTML/CSS/JS, so it's architecture-independent anyway.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 
 # Install deps from lockfile for reproducible builds
