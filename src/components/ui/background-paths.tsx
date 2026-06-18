@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
+import { Trophy, ChevronRight } from "lucide-react";
 import InteractiveHoverButton from "@/components/ui/interactive-hover-button";
+import HeroBadge from "@/components/ui/hero-badge";
 
 function FloatingPaths({ position }: { position: number }) {
   const paths = Array.from({ length: 36 }, (_, i) => ({
@@ -72,6 +74,24 @@ export function BackgroundPaths({
           transition={{ duration: 2 }}
           className="max-w-4xl mx-auto"
         >
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="flex justify-center mb-6"
+          >
+            <HeroBadge
+              href="https://avelarj.github.io/penaltynet/?ref=jordan-avelar.com"
+              target="_blank"
+              rel="noopener"
+              text="NEW - Check out the 2026 World Cup Penalty Dashboard"
+              icon={<Trophy className="h-4 w-4" />}
+              endIcon={<ChevronRight className="h-4 w-4" />}
+              variant="outline"
+              size="sm"
+            />
+          </motion.div>
+
           <h1 className="text-5xl sm:text-7xl md:text-8xl font-bold mb-8 tracking-tighter">
             {words.map((word, wordIndex) => (
               <span key={wordIndex} className="inline-block mr-4 last:mr-0">
