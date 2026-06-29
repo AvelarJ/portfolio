@@ -455,6 +455,7 @@ export function RadialHero() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
@@ -472,6 +473,7 @@ export function RadialHero() {
         ref={svgWrapperRef}
         className="absolute inset-0 flex items-center justify-center"
         style={{ transition: "opacity 0.1s linear" }}
+        aria-hidden="true"
       >
         <div style={{ width: "120vmin", height: "120vmin", flexShrink: 0 }}>
           <RadialSVG />
@@ -482,7 +484,7 @@ export function RadialHero() {
       <div
         ref={heroContentRef}
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
-        style={{ transition: "opacity 0.1s linear" }}
+        style={{ transition: "opacity 0.1s linear", paddingTop: "56px" }}
       >
         <div className="mb-6">
           <HeroBadge
@@ -518,6 +520,7 @@ export function RadialHero() {
         ref={chevronRef}
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
         style={{ transition: "opacity 0.1s linear" }}
+        aria-hidden="true"
       >
         <ChevronDown className="animate-bounce-chevron" size={24} style={{ opacity: 0.6 }} />
       </div>
