@@ -366,7 +366,7 @@ export function RadialHero() {
     const root = svgWrapperRef.current;
     if (!root) return;
 
-    let raf: number;
+    let raf = 0;
     let t0 = performance.now();
 
     const layers = [...root.querySelectorAll<SVGGElement>("g[data-layer]")].map((el) => ({
