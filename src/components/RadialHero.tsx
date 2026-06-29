@@ -1,0 +1,546 @@
+import { memo, useEffect, useRef, useState } from "react";
+import { Trophy, ChevronRight } from "lucide-react";
+import HeroBadge from "./ui/hero-badge";
+import InteractiveHoverButton from "./ui/interactive-hover-button";
+
+// ── Theme ──────────────────────────────────────────────────────────────────
+
+function getTheme(): "dark" | "light" {
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
+}
+
+function themeColors(t: "dark" | "light") {
+  return t === "light"
+    ? { bg: "#d7d6d2", ink: "#16161a" }
+    : { bg: "#08080a", ink: "#f3f2ef" };
+}
+
+// ── SVG helpers ────────────────────────────────────────────────────────────
+
+const C = 500;
+
+function f(x: number) {
+  return x.toFixed(2);
+}
+
+function pol(r: number, deg: number): [number, number] {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)];
+}
+
+function starPath(r: number, n: number, step: number): string {
+  let i = 0,
+    c = 0;
+  const p: string[] = [];
+  do {
+    const [x, y] = pol(r, (360 * i) / n);
+    p.push((c ? "L" : "M") + f(x) + " " + f(y));
+    i = (i + step) % n;
+    c++;
+  } while (i !== 0 && c < n * 3);
+  return p.join(" ") + " Z";
+}
+
+function arcPath(r: number, d1: number, d2: number): string {
+  const [x1, y1] = pol(r, d1),
+    [x2, y2] = pol(r, d2);
+  const la = (((d2 - d1) % 360) + 360) % 360 > 180 ? 1 : 0;
+  return `M${f(x1)} ${f(y1)} A ${r} ${r} 0 ${la} 1 ${f(x2)} ${f(y2)}`;
+}
+
+// ── Static SVG (memo'd — never re-renders after mount) ─────────────────────
+
+const RadialSVG = memo(function RadialSVG() {
+  const N = 60,
+    M = 48,
+    K = 18,
+    S = 60;
+
+  const cross = [0, 90, 45, 135].map((d, i) => {
+    const [x1, y1] = pol(478, d),
+      [x2, y2] = pol(478, d + 180);
+    return (
+      <line
+        key={i}
+        x1={f(x1)}
+        y1={f(y1)}
+        x2={f(x2)}
+        y2={f(y2)}
+        strokeWidth={0.6}
+        strokeOpacity={i < 2 ? 0.22 : 0.1}
+      />
+    );
+  });
+
+  const orbit = [
+    <circle
+      key="o1"
+      cx={C}
+      cy={C}
+      r={466}
+      strokeWidth={1}
+      strokeOpacity={0.45}
+      strokeDasharray="0.5 7"
+      strokeLinecap="round"
+    />,
+    <circle key="o2" cx={C} cy={C} r={452} strokeWidth={0.8} strokeOpacity={0.25} />,
+  ];
+
+  const ticks = Array.from({ length: N }, (_, i) => {
+    const d = (360 * i) / N,
+      major = i % 8 === 0,
+      mid = i % 4 === 0;
+    const r1 = major ? 420 : mid ? 430 : 438,
+      r2 = 448;
+    const [x1, y1] = pol(r1, d),
+      [x2, y2] = pol(r2, d);
+    return (
+      <line
+        key={i}
+        x1={f(x1)}
+        y1={f(y1)}
+        x2={f(x2)}
+        y2={f(y2)}
+        strokeWidth={major ? 1.5 : 0.8}
+        strokeOpacity={major ? 0.7 : mid ? 0.45 : 0.28}
+      />
+    );
+  });
+
+  const starA = [
+    <path
+      key="s"
+      d={starPath(408, 24, 11)}
+      strokeWidth={0.8}
+      strokeOpacity={0.4}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+  ];
+
+  const rings = [
+    ...Array.from({ length: K }, (_, i) => {
+      const r = 300 + (92 * i) / (K - 1);
+      return (
+        <circle
+          key={i}
+          cx={C}
+          cy={C}
+          r={f(r)}
+          strokeWidth={0.7}
+          strokeOpacity={0.12 + 0.13 * Math.sin((i / (K - 1)) * Math.PI)}
+        />
+      );
+    }),
+    <circle
+      key="b1"
+      cx={C}
+      cy={C}
+      r={392}
+      strokeWidth={1.4}
+      strokeOpacity={0.6}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+    <circle
+      key="b2"
+      cx={C}
+      cy={C}
+      r={300}
+      strokeWidth={1.4}
+      strokeOpacity={0.6}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+  ];
+
+  const starB = [
+    <path
+      key="s"
+      d={starPath(360, 18, 7)}
+      strokeWidth={0.9}
+      strokeOpacity={0.5}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+  ];
+
+  const midOrbit = [
+    <circle
+      key="m"
+      cx={C}
+      cy={C}
+      r={256}
+      strokeWidth={1.4}
+      strokeOpacity={0.55}
+      strokeDasharray="0.5 6"
+      strokeLinecap="round"
+    />,
+  ];
+
+  const spokes = Array.from({ length: M }, (_, i) => {
+    const d = (360 * i) / M,
+      major = i % 6 === 0;
+    const [x1, y1] = pol(96, d),
+      [x2, y2] = pol(major ? 296 : 280, d);
+    return (
+      <line
+        key={i}
+        x1={f(x1)}
+        y1={f(y1)}
+        x2={f(x2)}
+        y2={f(y2)}
+        strokeWidth={major ? 0.9 : 0.5}
+        strokeOpacity={major ? 0.4 : 0.16}
+      />
+    );
+  });
+
+  const arcs = (
+    [
+      [160, 18, 158, 1.6],
+      [160, 198, 332, 1.6],
+      [212, -28, 64, 1.2],
+      [212, 150, 248, 1.2],
+      [276, 92, 178, 1.8],
+      [276, 272, 352, 1.8],
+    ] as [number, number, number, number][]
+  ).map(([r, a, b, w], i) => (
+    <path
+      key={i}
+      d={arcPath(r, a, b)}
+      strokeWidth={w}
+      strokeOpacity={0.6}
+      strokeLinecap="round"
+    />
+  ));
+
+  const markers = [
+    ...Array.from({ length: 12 }, (_, i) => {
+      const d = (360 * i) / 12,
+        [cx, cy] = pol(232, d),
+        s = 6.5;
+      return (
+        <path
+          key={"d" + i}
+          d={`M${f(cx)} ${f(cy - s)} L${f(cx + s)} ${f(cy)} L${f(cx)} ${f(cy + s)} L${f(cx - s)} ${f(cy)} Z`}
+          fill="currentColor"
+          fillOpacity={0.85}
+        />
+      );
+    }),
+    ...[0, 90, 180, 270].map((d, i) => {
+      const [tx, ty] = pol(202, d),
+        [lx, ly] = pol(190, d - 4.2),
+        [rx, ry] = pol(190, d + 4.2);
+      return (
+        <path
+          key={"t" + i}
+          d={`M${f(tx)} ${f(ty)} L${f(lx)} ${f(ly)} L${f(rx)} ${f(ry)} Z`}
+          fill="currentColor"
+          fillOpacity={0.9}
+        />
+      );
+    }),
+  ];
+
+  const poly = [
+    <path
+      key="h"
+      d={starPath(150, 18, 5)}
+      strokeWidth={0.7}
+      strokeOpacity={0.4}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+    <path
+      key="hex"
+      d={starPath(120, 6, 1)}
+      strokeWidth={1.1}
+      strokeOpacity={0.6}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+    <path
+      key="tri"
+      d={starPath(96, 3, 1)}
+      strokeWidth={1}
+      strokeOpacity={0.55}
+      pathLength={1}
+      {...{ "data-draw": "" }}
+    />,
+    <rect
+      key="sq"
+      x={C - 53}
+      y={C - 53}
+      width={106}
+      height={106}
+      transform={`rotate(45 ${C} ${C})`}
+      strokeWidth={0.8}
+      strokeOpacity={0.45}
+    />,
+  ];
+
+  const sun = Array.from({ length: S }, (_, i) => {
+    const d = (360 * i) / S,
+      [x1, y1] = pol(30, d),
+      [x2, y2] = pol(78, d);
+    return (
+      <line
+        key={i}
+        x1={f(x1)}
+        y1={f(y1)}
+        x2={f(x2)}
+        y2={f(y2)}
+        strokeWidth={0.6}
+        strokeOpacity={0.5}
+      />
+    );
+  });
+
+  const core = [
+    <circle key="r1" cx={C} cy={C} r={62} strokeWidth={1} strokeOpacity={0.6} />,
+    <circle
+      key="r2"
+      cx={C}
+      cy={C}
+      r={50}
+      strokeWidth={0.7}
+      strokeOpacity={0.4}
+      strokeDasharray="0.5 5"
+      strokeLinecap="round"
+    />,
+    <circle key="d" cx={C} cy={C} r={15} fill="currentColor" />,
+  ];
+
+  const layerDefs: {
+    speed: number;
+    depth: number;
+    breathe?: true;
+    phase?: number;
+    children: React.ReactNode[];
+  }[] = [
+    { speed: 0, depth: 0.08, children: cross },
+    { speed: 1.0, depth: 0.14, children: orbit },
+    { speed: -1.4, depth: 0.2, children: ticks },
+    { speed: 1.8, depth: 0.28, children: starA },
+    { speed: 0, depth: 0.18, breathe: true, phase: 0, children: rings },
+    { speed: -2.4, depth: 0.34, children: starB },
+    { speed: 2.6, depth: 0.4, children: midOrbit },
+    { speed: -0.9, depth: 0.46, children: spokes },
+    { speed: 3.4, depth: 0.56, children: arcs },
+    { speed: -2.8, depth: 0.64, children: markers },
+    { speed: 2.0, depth: 0.74, children: poly },
+    { speed: -5.0, depth: 0.9, breathe: true, phase: 1.6, children: sun },
+    { speed: 1.4, depth: 0.85, children: core },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ color: "inherit", display: "block", width: "100%", height: "100%" }}
+    >
+      {layerDefs.map((L, i) => (
+        <g
+          key={i}
+          fill="none"
+          stroke="currentColor"
+          {...{
+            "data-layer": "",
+            "data-speed": String(L.speed),
+            "data-depth": String(L.depth),
+            ...(L.breathe ? { "data-breathe": "1" } : {}),
+            ...(L.phase !== undefined ? { "data-phase": String(L.phase) } : {}),
+          }}
+        >
+          {L.children}
+        </g>
+      ))}
+    </svg>
+  );
+});
+
+// ── Main export ─────────────────────────────────────────────────────────────
+
+export function RadialHero() {
+  const [theme, setTheme] = useState<"dark" | "light">(() => getTheme());
+  const artRef = useRef<HTMLDivElement>(null);
+
+  // Track data-theme attribute changes on <html>
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme(getTheme()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Animation — runs once on mount, cleaned up on unmount
+  useEffect(() => {
+    const root = artRef.current;
+    if (!root) return;
+
+    let raf: number;
+    let mx = 0,
+      my = 0,
+      tmx = 0,
+      tmy = 0;
+    const t0 = performance.now();
+
+    const layers = [
+      ...root.querySelectorAll<SVGGElement>("g[data-layer]"),
+    ].map((el) => ({
+      el,
+      speed: parseFloat(el.dataset.speed ?? "0") || 0,
+      depth: parseFloat(el.dataset.depth ?? "0") || 0,
+      breathe: el.dataset.breathe === "1",
+      phase: parseFloat(el.dataset.phase ?? "0") || 0,
+    }));
+
+    const svg = root.querySelector<SVGSVGElement>("svg");
+    const draws = [...root.querySelectorAll<SVGElement>("[data-draw]")];
+
+    if (svg) {
+      svg.style.transformOrigin = "50% 50%";
+      svg.style.opacity = "0";
+    }
+    layers.forEach((L) => {
+      L.el.style.opacity = "0";
+    });
+    draws.forEach((el) => {
+      el.style.strokeDasharray = "1";
+      el.style.strokeDashoffset = "1";
+    });
+
+    const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
+    const easeIO = (p: number) =>
+      p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const clamp = (x: number) => Math.max(0, Math.min(1, x));
+
+    const step = (now: number) => {
+      const t = (now - t0) / 1000,
+        ms = t * 1000;
+      mx += (tmx - mx) * 0.07;
+      my += (tmy - my) * 0.07;
+
+      if (svg) {
+        const sp = easeOut(clamp(ms / 1100));
+        svg.style.opacity = String(sp);
+        svg.style.transform = `scale(${(0.9 + 0.1 * sp).toFixed(4)})`;
+      }
+
+      layers.forEach((L, i) => {
+        L.el.style.opacity = String(easeOut(clamp((ms - i * 70) / 650)));
+        const ang = (L.speed * t) % 360;
+        const px = mx * L.depth * 20,
+          py = my * L.depth * 20;
+        let tf = `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${ang.toFixed(3)} 500 500)`;
+        if (L.breathe) {
+          const sc = 1 + 0.016 * Math.sin(t * 0.8 + L.phase);
+          tf += ` translate(500 500) scale(${sc.toFixed(4)}) translate(-500 -500)`;
+        }
+        L.el.setAttribute("transform", tf);
+      });
+
+      draws.forEach((el, j) => {
+        el.style.strokeDashoffset = (
+          1 - easeIO(clamp((ms - (250 + j * 80)) / 1150))
+        ).toFixed(4);
+      });
+
+      raf = requestAnimationFrame(step);
+    };
+
+    raf = requestAnimationFrame(step);
+
+    const onMove = (e: PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      tmx = Math.max(
+        -1,
+        Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))
+      );
+      tmy = Math.max(
+        -1,
+        Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2))
+      );
+    };
+    const onLeave = () => {
+      tmx = 0;
+      tmy = 0;
+    };
+
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerleave", onLeave);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  const { bg, ink } = themeColors(theme);
+
+  return (
+    <section
+      className="flex min-h-screen flex-col md:flex-row"
+      style={{ background: bg }}
+    >
+      {/* Left — text content */}
+      <div
+        className="flex flex-1 flex-col justify-center px-8 py-16 md:px-16 md:py-0"
+        style={{ color: ink }}
+      >
+        <div className="mb-6">
+          <HeroBadge
+            href="https://avelarj.github.io/penaltynet/?ref=jordan-avelar.com"
+            target="_blank"
+            rel="noopener"
+            text="NEW - Check out the 2026 World Cup Penalty Dashboard"
+            icon={<Trophy className="h-4 w-4" />}
+            endIcon={<ChevronRight className="h-4 w-4" />}
+            variant="outline"
+            size="sm"
+          />
+        </div>
+
+        <h1
+          className="mb-4 text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl"
+          style={{ color: ink }}
+        >
+          Jordan Avelar
+        </h1>
+
+        <p
+          className="mb-8 text-xl font-medium md:text-2xl"
+          style={{ color: ink, opacity: 0.65 }}
+        >
+          Full-Stack Developer
+        </p>
+
+        <div>
+          <InteractiveHoverButton
+            text="View My Work"
+            onClick={() =>
+              document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
+            }
+          />
+        </div>
+      </div>
+
+      {/* Right — radial art */}
+      <div
+        ref={artRef}
+        className="w-full touch-none md:w-1/2 md:self-stretch"
+        style={{ background: bg, color: ink, minHeight: "320px" }}
+      >
+        <RadialSVG />
+      </div>
+    </section>
+  );
+}
