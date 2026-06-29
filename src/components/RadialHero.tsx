@@ -357,6 +357,7 @@ const RadialSVG = memo(function RadialSVG() {
 
 export function RadialHero() {
   const artRef = useRef<HTMLDivElement>(null);
+  const restartFn = useRef<() => void>(() => {});
 
   // Animation — runs once on mount, cleaned up on unmount
   useEffect(() => {
@@ -368,7 +369,7 @@ export function RadialHero() {
       my = 0,
       tmx = 0,
       tmy = 0;
-    const t0 = performance.now();
+    let t0 = performance.now();
 
     const layers = [
       ...root.querySelectorAll<SVGGElement>("g[data-layer]"),
@@ -383,17 +384,24 @@ export function RadialHero() {
     const svg = root.querySelector<SVGSVGElement>("svg");
     const draws = [...root.querySelectorAll<SVGElement>("[data-draw]")];
 
-    if (svg) {
-      svg.style.transformOrigin = "50% 50%";
-      svg.style.opacity = "0";
-    }
-    layers.forEach((L) => {
-      L.el.style.opacity = "0";
-    });
-    draws.forEach((el) => {
-      el.style.strokeDasharray = "1";
-      el.style.strokeDashoffset = "1";
-    });
+    const buildIn = () => {
+      if (svg) {
+        svg.style.transformOrigin = "50% 50%";
+        svg.style.opacity = "0";
+      }
+      layers.forEach((L) => { L.el.style.opacity = "0"; });
+      draws.forEach((el) => {
+        el.style.strokeDasharray = "1";
+        el.style.strokeDashoffset = "1";
+      });
+    };
+
+    buildIn();
+
+    restartFn.current = () => {
+      t0 = performance.now();
+      buildIn();
+    };
 
     const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
     const easeIO = (p: number) =>
@@ -469,7 +477,7 @@ export function RadialHero() {
     >
       {/* Left — text content */}
       <div
-        className="flex flex-1 flex-col justify-center px-12 py-10 md:px-20 md:py-0"
+        className="flex flex-1 flex-col justify-center px-12 py-10 md:px-24 md:py-0"
         style={{ color: "var(--radial-hero-ink)" }}
       >
         <div className="mb-6">
@@ -506,10 +514,21 @@ export function RadialHero() {
       {/* Right — radial art */}
       <div
         ref={artRef}
-        className="w-full touch-none p-8 md:w-1/2 md:self-stretch md:p-10"
+        role="button"
+        aria-label="Replay animation"
+        tabIndex={0}
+        className="group relative w-full cursor-pointer touch-none p-8 md:w-1/2 md:self-stretch md:p-10"
         style={{ background: "var(--radial-hero-bg)", color: "var(--radial-hero-ink)", minHeight: "320px" }}
+        onClick={() => restartFn.current()}
+        onKeyDown={(e) => e.key === "Enter" && restartFn.current()}
       >
         <RadialSVG />
+        <span
+          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium tracking-wide opacity-0 transition-opacity duration-300 group-hover:opacity-100 select-none"
+          style={{ background: "var(--radial-hero-ink)", color: "var(--radial-hero-bg)" }}
+        >
+          Click to replay animation
+        </span>
       </div>
     </section>
   );
