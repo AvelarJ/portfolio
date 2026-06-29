@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Nav from "../components/Nav.astro";
-import { BackgroundPaths } from "../components/ui/background-paths";
+import { RadialHero } from "../components/RadialHero";
 import ProjectCard from "../components/ProjectCard.astro";
 import InteractiveHoverButton from "../components/ui/interactive-hover-button";
 import ContactForm from "../components/ContactForm";
@@ -105,7 +105,7 @@ const projects = (
   <Nav />
 
   <!-- Hero -->
-  <BackgroundPaths title="Jordan Avelar" sub_title="Full-Stack Developer" client:load />
+  <RadialHero client:load />
 
   <main id="main-content" class="max-w-5xl mx-auto px-6 pt-16 pb-24 space-y-32">
 
