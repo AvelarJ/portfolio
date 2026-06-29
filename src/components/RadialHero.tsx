@@ -1,22 +1,11 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef } from "react";
 import { Trophy, ChevronRight } from "lucide-react";
 import HeroBadge from "./ui/hero-badge";
 import InteractiveHoverButton from "./ui/interactive-hover-button";
 
-// ── Theme ──────────────────────────────────────────────────────────────────
-
-function getTheme(): "dark" | "light" {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.getAttribute("data-theme") === "dark"
-    ? "dark"
-    : "light";
-}
-
-function themeColors(t: "dark" | "light") {
-  return t === "light"
-    ? { bg: "#d7d6d2", ink: "#16161a" }
-    : { bg: "#08080a", ink: "#f3f2ef" };
-}
+// Colors are driven entirely by CSS variables --radial-hero-bg / --radial-hero-ink
+// defined in global.css under :root and [data-theme="dark"], so they switch
+// synchronously with the theme toggle — no React state or MutationObserver needed.
 
 // ── SVG helpers ────────────────────────────────────────────────────────────
 
@@ -367,18 +356,7 @@ const RadialSVG = memo(function RadialSVG() {
 // ── Main export ─────────────────────────────────────────────────────────────
 
 export function RadialHero() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => getTheme());
   const artRef = useRef<HTMLDivElement>(null);
-
-  // Track data-theme attribute changes on <html>
-  useEffect(() => {
-    const observer = new MutationObserver(() => setTheme(getTheme()));
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   // Animation — runs once on mount, cleaned up on unmount
   useEffect(() => {
@@ -484,17 +462,15 @@ export function RadialHero() {
     };
   }, []);
 
-  const { bg, ink } = themeColors(theme);
-
   return (
     <section
-      className="flex min-h-screen flex-col md:flex-row"
-      style={{ background: bg }}
+      className="flex min-h-screen flex-col pt-14 md:flex-row"
+      style={{ background: "var(--radial-hero-bg)" }}
     >
       {/* Left — text content */}
       <div
-        className="flex flex-1 flex-col justify-center px-8 py-16 md:px-16 md:py-0"
-        style={{ color: ink }}
+        className="flex flex-1 flex-col justify-center px-12 py-10 md:px-20 md:py-0"
+        style={{ color: "var(--radial-hero-ink)" }}
       >
         <div className="mb-6">
           <HeroBadge
@@ -509,17 +485,11 @@ export function RadialHero() {
           />
         </div>
 
-        <h1
-          className="mb-4 text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl"
-          style={{ color: ink }}
-        >
+        <h1 className="mb-4 text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl">
           Jordan Avelar
         </h1>
 
-        <p
-          className="mb-8 text-xl font-medium md:text-2xl"
-          style={{ color: ink, opacity: 0.65 }}
-        >
+        <p className="mb-8 text-xl font-medium opacity-65 md:text-2xl">
           Full-Stack Developer
         </p>
 
@@ -536,8 +506,8 @@ export function RadialHero() {
       {/* Right — radial art */}
       <div
         ref={artRef}
-        className="w-full touch-none md:w-1/2 md:self-stretch"
-        style={{ background: bg, color: ink, minHeight: "320px" }}
+        className="w-full touch-none p-8 md:w-1/2 md:self-stretch md:p-10"
+        style={{ background: "var(--radial-hero-bg)", color: "var(--radial-hero-ink)", minHeight: "320px" }}
       >
         <RadialSVG />
       </div>

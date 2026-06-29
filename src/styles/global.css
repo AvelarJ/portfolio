@@ -6,6 +6,9 @@
 
 /* ── Design Tokens ── */
 :root {
+  --radial-hero-bg:  #d7d6d2;
+  --radial-hero-ink: #16161a;
+
   --color-background:           #fafafa;
   --color-foreground:           #09090b;
   --color-primary:              #18181b;
@@ -24,6 +27,9 @@
 }
 
 [data-theme="dark"] {
+  --radial-hero-bg:  #08080a;
+  --radial-hero-ink: #f3f2ef;
+
   --color-background:           #09090b;
   --color-foreground:           #fafafa;
   --color-primary:              #ffffff;
