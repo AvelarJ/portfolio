@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from "react";
-import { Trophy, ChevronRight } from "lucide-react";
+import { Trophy, ChevronRight, ChevronDown } from "lucide-react";
 import HeroBadge from "./ui/hero-badge";
 import InteractiveHoverButton from "./ui/interactive-hover-button";
 
@@ -356,24 +356,20 @@ const RadialSVG = memo(function RadialSVG() {
 // ── Main export ─────────────────────────────────────────────────────────────
 
 export function RadialHero() {
-  const artRef = useRef<HTMLDivElement>(null);
-  const restartFn = useRef<() => void>(() => {});
+  const sectionRef = useRef<HTMLElement>(null);
+  const svgWrapperRef = useRef<HTMLDivElement>(null);
+  const heroContentRef = useRef<HTMLDivElement>(null);
+  const chevronRef = useRef<HTMLDivElement>(null);
 
-  // Animation — runs once on mount, cleaned up on unmount
+  // Build-in animation — plays once on mount, then passive rotation
   useEffect(() => {
-    const root = artRef.current;
+    const root = svgWrapperRef.current;
     if (!root) return;
 
-    let raf: number;
-    let mx = 0,
-      my = 0,
-      tmx = 0,
-      tmy = 0;
+    let raf = 0;
     let t0 = performance.now();
 
-    const layers = [
-      ...root.querySelectorAll<SVGGElement>("g[data-layer]"),
-    ].map((el) => ({
+    const layers = [...root.querySelectorAll<SVGGElement>("g[data-layer]")].map((el) => ({
       el,
       speed: parseFloat(el.dataset.speed ?? "0") || 0,
       depth: parseFloat(el.dataset.depth ?? "0") || 0,
@@ -384,24 +380,9 @@ export function RadialHero() {
     const svg = root.querySelector<SVGSVGElement>("svg");
     const draws = [...root.querySelectorAll<SVGElement>("[data-draw]")];
 
-    const buildIn = () => {
-      if (svg) {
-        svg.style.transformOrigin = "50% 50%";
-        svg.style.opacity = "0";
-      }
-      layers.forEach((L) => { L.el.style.opacity = "0"; });
-      draws.forEach((el) => {
-        el.style.strokeDasharray = "1";
-        el.style.strokeDashoffset = "1";
-      });
-    };
-
-    buildIn();
-
-    restartFn.current = () => {
-      t0 = performance.now();
-      buildIn();
-    };
+    if (svg) { svg.style.transformOrigin = "50% 50%"; svg.style.opacity = "0"; }
+    layers.forEach((L) => { L.el.style.opacity = "0"; });
+    draws.forEach((el) => { el.style.strokeDasharray = "1"; el.style.strokeDashoffset = "1"; });
 
     const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
     const easeIO = (p: number) =>
@@ -411,8 +392,6 @@ export function RadialHero() {
     const step = (now: number) => {
       const t = (now - t0) / 1000,
         ms = t * 1000;
-      mx += (tmx - mx) * 0.07;
-      my += (tmy - my) * 0.07;
 
       if (svg) {
         const sp = easeOut(clamp(ms / 1100));
@@ -423,9 +402,7 @@ export function RadialHero() {
       layers.forEach((L, i) => {
         L.el.style.opacity = String(easeOut(clamp((ms - i * 70) / 650)));
         const ang = (L.speed * t) % 360;
-        const px = mx * L.depth * 20,
-          py = my * L.depth * 20;
-        let tf = `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${ang.toFixed(3)} 500 500)`;
+        let tf = `rotate(${ang.toFixed(3)} 500 500)`;
         if (L.breathe) {
           const sc = 1 + 0.016 * Math.sin(t * 0.8 + L.phase);
           tf += ` translate(500 500) scale(${sc.toFixed(4)}) translate(-500 -500)`;
@@ -443,42 +420,71 @@ export function RadialHero() {
     };
 
     raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); };
+  }, []);
 
-    const onMove = (e: PointerEvent) => {
-      const r = root.getBoundingClientRect();
-      tmx = Math.max(
-        -1,
-        Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))
-      );
-      tmy = Math.max(
-        -1,
-        Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2))
-      );
+  // Scroll-driven opacity fade
+  useEffect(() => {
+    const section = sectionRef.current;
+    const svgWrapper = svgWrapperRef.current;
+    const heroContent = heroContentRef.current;
+    const chevron = chevronRef.current;
+    if (!section || !svgWrapper || !heroContent || !chevron) return;
+
+    let rafId: number | null = null;
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const h = section.offsetHeight;
+        const ratio = Math.min(window.scrollY / h, 1);
+
+        // Text + chevron: fade over first 30% of hero height
+        const textOpacity = Math.max(0, 1 - ratio / 0.3);
+        heroContent.style.opacity = String(textOpacity);
+        chevron.style.opacity = String(textOpacity);
+
+        // SVG: fade over first 60% of hero height (lingers behind text)
+        const svgOpacity = Math.max(0, 1 - ratio / 0.6);
+        svgWrapper.style.opacity = String(svgOpacity);
+
+        // Disable pointer events once fully faded so content below is reachable
+        section.style.pointerEvents = ratio >= 1 ? "none" : "";
+      });
     };
-    const onLeave = () => {
-      tmx = 0;
-      tmy = 0;
-    };
 
-    root.addEventListener("pointermove", onMove);
-    root.addEventListener("pointerleave", onLeave);
-
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
-      cancelAnimationFrame(raf);
-      root.removeEventListener("pointermove", onMove);
-      root.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
 
   return (
     <section
-      className="flex min-h-screen flex-col pt-14 md:flex-row"
-      style={{ background: "var(--radial-hero-bg)" }}
+      ref={sectionRef}
+      className="relative overflow-hidden"
+      style={{ height: "100vh", background: "var(--radial-hero-bg)", color: "var(--radial-hero-ink)" }}
     >
-      {/* Left — text content */}
+      {/* Radial SVG — 120vmin, centered, edges bleed off viewport */}
       <div
-        className="flex flex-1 flex-col justify-center px-12 py-10 md:px-24 md:py-0"
-        style={{ color: "var(--radial-hero-ink)" }}
+        ref={svgWrapperRef}
+        className="absolute inset-0 flex items-center justify-center"
+        style={{ transition: "opacity 0.1s linear" }}
+        aria-hidden="true"
+      >
+        <div style={{ width: "120vmin", height: "120vmin", flexShrink: 0 }}>
+          <RadialSVG />
+        </div>
+      </div>
+
+      {/* Hero content — centered over the animation */}
+      <div
+        ref={heroContentRef}
+        className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
+        style={{ transition: "opacity 0.1s linear", paddingTop: "56px" }}
       >
         <div className="mb-6">
           <HeroBadge
@@ -501,34 +507,22 @@ export function RadialHero() {
           Full-Stack Developer
         </p>
 
-        <div>
-          <InteractiveHoverButton
-            text="View My Work"
-            onClick={() =>
-              document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
-            }
-          />
-        </div>
+        <InteractiveHoverButton
+          text="View My Work"
+          onClick={() =>
+            document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
+          }
+        />
       </div>
 
-      {/* Right — radial art */}
+      {/* Scroll indicator — bouncing chevron, fades with hero text */}
       <div
-        ref={artRef}
-        role="button"
-        aria-label="Replay animation"
-        tabIndex={0}
-        className="group relative w-full cursor-pointer touch-none p-8 md:w-1/2 md:self-stretch md:p-10"
-        style={{ background: "var(--radial-hero-bg)", color: "var(--radial-hero-ink)", minHeight: "320px" }}
-        onClick={() => restartFn.current()}
-        onKeyDown={(e) => e.key === "Enter" && restartFn.current()}
+        ref={chevronRef}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        style={{ transition: "opacity 0.1s linear" }}
+        aria-hidden="true"
       >
-        <RadialSVG />
-        <span
-          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium tracking-wide opacity-0 transition-opacity duration-300 group-hover:opacity-100 select-none"
-          style={{ background: "var(--radial-hero-ink)", color: "var(--radial-hero-bg)" }}
-        >
-          Click to replay animation
-        </span>
+        <ChevronDown className="animate-bounce-chevron" size={24} style={{ opacity: 0.6 }} />
       </div>
     </section>
   );

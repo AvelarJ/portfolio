@@ -92,3 +92,19 @@ body {
     transition: none;
   }
 }
+
+/* ── Chevron bounce ── */
+@keyframes bounce-chevron {
+  from { transform: translateY(0); }
+  to   { transform: translateY(6px); }
+}
+
+.animate-bounce-chevron {
+  animation: bounce-chevron 1.5s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bounce-chevron {
+    animation: none;
+  }
+}
