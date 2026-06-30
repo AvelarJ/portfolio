@@ -374,6 +374,7 @@ export function RadialHero() {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reducedMotion && heroContent) {
+      heroContent.style.transition = "none";
       heroContent.style.opacity = "0";
       heroContent.style.transform = "scale(0.85)";
       heroContent.style.transformOrigin = "center";
@@ -435,7 +436,9 @@ export function RadialHero() {
         heroContent.style.transform = `scale(${(0.85 + 0.15 * textP).toFixed(4)})`;
         if (textP >= 1) {
           entranceDoneRef.current = true;
+          heroContent.style.transition = "";
           heroContent.style.transform = "";
+          heroContent.style.transformOrigin = "";
           heroContent.classList.add("hero-text-visible");
         }
       }
@@ -515,7 +518,7 @@ export function RadialHero() {
         {/* Frosted glass backdrop wrapping the text stack */}
         <div
           style={{
-            background: "color-mix(in srgb, var(--radial-hero-bg) 40%, transparent)",
+            background: "var(--radial-hero-bubble)",
             backdropFilter: "blur(14px) saturate(0.85)",
             WebkitBackdropFilter: "blur(14px) saturate(0.85)",
             borderRadius: "2rem",
