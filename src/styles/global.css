@@ -108,3 +108,23 @@ body {
     animation: none;
   }
 }
+
+/* ── Hero text entrance stagger ── */
+.hero-child {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease var(--delay, 0ms), transform 0.5s ease var(--delay, 0ms);
+}
+
+.hero-text-visible .hero-child {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-child {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
