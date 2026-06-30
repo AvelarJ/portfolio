@@ -556,7 +556,7 @@ export function RadialHero() {
           </p>
 
           <div
-            className="hero-child"
+            className="hero-child flex justify-center"
             style={{ "--delay": "210ms" } as React.CSSProperties}
           >
             <InteractiveHoverButton
