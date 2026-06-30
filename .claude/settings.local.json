@@ -9,7 +9,15 @@
       "Bash(grep:*)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "Bash(curl:*)",
-      "Bash(sort -t'|' -k1,1 -k2,2)"
+      "Bash(sort -t'|' -k1,1 -k2,2)",
+      "Bash(mkdir -p graphify-out)",
+      "Bash(python -c \"import graphify; import sys; open\\('graphify-out/.graphify_python', 'w', encoding='utf-8'\\).write\\(sys.executable\\)\")",
+      "Bash(python -c \"import os; open\\('graphify-out/.graphify_root', 'w', encoding='utf-8'\\).write\\(os.path.abspath\\('./raw'\\)\\)\")",
+      "Bash(git -C \"C:/Users/jordo/repos/JAvelar-Website-Draft\" rev-parse --show-toplevel)",
+      "Bash(cat \"$\\(git -C \"C:/Users/jordo/repos/JAvelar-Website-Draft\" rev-parse --show-toplevel\\)/.superpowers/sdd/progress.md\")",
+      "Bash(git -C \"C:/Users/jordo/repos/JAvelar-Website-Draft\" stash list)",
+      "Bash(npx --prefix \"C:/Users/jordo/repos/JAvelar-Website-Draft\" astro check)",
+      "Bash(npx astro *)"
     ]
   }
 }
