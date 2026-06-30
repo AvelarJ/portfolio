@@ -360,6 +360,7 @@ export function RadialHero() {
   const svgWrapperRef = useRef<HTMLDivElement>(null);
   const heroContentRef = useRef<HTMLDivElement>(null);
   const chevronRef = useRef<HTMLDivElement>(null);
+  const entranceDoneRef = useRef(false);
 
   // Build-in animation — plays once on mount, then passive rotation
   useEffect(() => {
@@ -368,6 +369,18 @@ export function RadialHero() {
 
     let raf = 0;
     let t0 = performance.now();
+
+    const heroContent = heroContentRef.current;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion && heroContent) {
+      heroContent.style.transition = "none";
+      heroContent.style.opacity = "0";
+      heroContent.style.transform = "scale(0.85)";
+      heroContent.style.transformOrigin = "center";
+    } else {
+      entranceDoneRef.current = true;
+    }
 
     const layers = [...root.querySelectorAll<SVGGElement>("g[data-layer]")].map((el) => ({
       el,
@@ -416,6 +429,20 @@ export function RadialHero() {
         ).toFixed(4);
       });
 
+      // Track 4 — text entrance: 0.85 → 1.0 scale, 0 → 1 opacity, starting at 1200ms
+      if (!entranceDoneRef.current && heroContent) {
+        const textP = easeOut(clamp((ms - 1200) / 600));
+        heroContent.style.opacity = String(textP);
+        heroContent.style.transform = `scale(${(0.85 + 0.15 * textP).toFixed(4)})`;
+        if (textP >= 1) {
+          entranceDoneRef.current = true;
+          heroContent.style.transition = "";
+          heroContent.style.transform = "";
+          heroContent.style.transformOrigin = "";
+          heroContent.classList.add("hero-text-visible");
+        }
+      }
+
       raf = requestAnimationFrame(step);
     };
 
@@ -442,7 +469,9 @@ export function RadialHero() {
 
         // Text + chevron: fade over first 30% of hero height
         const textOpacity = Math.max(0, 1 - ratio / 0.3);
-        heroContent.style.opacity = String(textOpacity);
+        if (entranceDoneRef.current) {
+          heroContent.style.opacity = String(textOpacity);
+        }
         chevron.style.opacity = String(textOpacity);
 
         // SVG: fade over first 60% of hero height (lingers behind text)
@@ -486,33 +515,58 @@ export function RadialHero() {
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
         style={{ transition: "opacity 0.1s linear", paddingTop: "56px" }}
       >
-        <div className="mb-6">
-          <HeroBadge
-            href="https://avelarj.github.io/penaltynet/?ref=jordan-avelar.com"
-            target="_blank"
-            rel="noopener"
-            text="NEW - Check out the 2026 World Cup Penalty Dashboard"
-            icon={<Trophy className="h-4 w-4" />}
-            endIcon={<ChevronRight className="h-4 w-4" />}
-            variant="outline"
-            size="sm"
-          />
+        {/* Frosted glass backdrop wrapping the text stack */}
+        <div
+          style={{
+            background: "var(--radial-hero-bubble)",
+            backdropFilter: "blur(14px) saturate(0.85)",
+            WebkitBackdropFilter: "blur(14px) saturate(0.85)",
+            borderRadius: "2rem",
+            padding: "2rem 3rem",
+          }}
+        >
+          <div
+            className="mb-6 hero-child"
+            style={{ "--delay": "0ms" } as React.CSSProperties}
+          >
+            <HeroBadge
+              href="https://avelarj.github.io/penaltynet/?ref=jordan-avelar.com"
+              target="_blank"
+              rel="noopener"
+              text="NEW - Check out the 2026 World Cup Penalty Dashboard"
+              icon={<Trophy className="h-4 w-4" />}
+              endIcon={<ChevronRight className="h-4 w-4" />}
+              variant="outline"
+              size="sm"
+            />
+          </div>
+
+          <h1
+            className="mb-4 text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl hero-child"
+            style={{ "--delay": "70ms" } as React.CSSProperties}
+          >
+            Jordan Avelar
+          </h1>
+
+          <p
+            className="mb-8 text-xl font-medium opacity-65 md:text-2xl hero-child"
+            style={{ "--delay": "140ms" } as React.CSSProperties}
+          >
+            Full-Stack Developer
+          </p>
+
+          <div
+            className="hero-child flex justify-center"
+            style={{ "--delay": "210ms" } as React.CSSProperties}
+          >
+            <InteractiveHoverButton
+              text="View My Work"
+              onClick={() =>
+                document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
+              }
+            />
+          </div>
         </div>
-
-        <h1 className="mb-4 text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl">
-          Jordan Avelar
-        </h1>
-
-        <p className="mb-8 text-xl font-medium opacity-65 md:text-2xl">
-          Full-Stack Developer
-        </p>
-
-        <InteractiveHoverButton
-          text="View My Work"
-          onClick={() =>
-            document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
-          }
-        />
       </div>
 
       {/* Scroll indicator — bouncing chevron, fades with hero text */}

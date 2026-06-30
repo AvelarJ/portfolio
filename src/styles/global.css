@@ -8,6 +8,7 @@
 :root {
   --radial-hero-bg:  #d7d6d2;
   --radial-hero-ink: #16161a;
+  --radial-hero-bubble: rgba(215, 214, 210, 0.4);
 
   --color-background:           #fafafa;
   --color-foreground:           #09090b;
@@ -29,6 +30,7 @@
 [data-theme="dark"] {
   --radial-hero-bg:  #08080a;
   --radial-hero-ink: #f3f2ef;
+  --radial-hero-bubble: rgba(8, 8, 10, 0.4);
 
   --color-background:           #09090b;
   --color-foreground:           #fafafa;
@@ -106,5 +108,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-bounce-chevron {
     animation: none;
+  }
+}
+
+/* ── Hero text entrance stagger ── */
+.hero-child {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease var(--delay, 0ms), transform 0.5s ease var(--delay, 0ms);
+}
+
+.hero-text-visible .hero-child {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-child {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
