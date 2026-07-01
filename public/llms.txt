@@ -1,0 +1,17 @@
+# Jordan Avelar — Full-Stack Developer
+
+Jordan Avelar is a Computer Science graduate from Western University specializing in full-stack development, data science, and machine learning. Open to new opportunities.
+
+## Pages
+- /: Portfolio homepage — about, experience timeline, featured projects, contact
+- /dev-stack: Tools, languages, and hardware used day-to-day
+
+## Contact
+- Email: javelar@uwo.ca
+- GitHub: https://github.com/AvelarJ
+- LinkedIn: https://linkedin.com/in/jordan-avelar
+
+## Experience
+- Data Analyst / Developer — Statistics Canada (2022 co-op; 2023–2024 full-time contract)
+- Service Coordinator — CF Industrial (2024–2025)
+- B.S. Computer Science — Western University (2023)
