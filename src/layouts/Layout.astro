@@ -10,6 +10,8 @@ const {
   title = "Jordan Avelar",
   description = "Full-Stack Developer & CS Graduate",
 } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -20,6 +22,26 @@ const {
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Person schema for SEO to match with Google's structured data -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Jordan Avelar",
+      "jobTitle": "Full-Stack Developer",
+      "url": "https://jordan-avelar.com",
+      "alumniOf": {
+        "@type": "University",
+        "name": "Western University"
+      },
+      "sameAs": [
+        "https://github.com/AvelarJ",
+        "https://linkedin.com/in/jordan-avelar"
+      ],
+      "email": "javelar@uwo.ca"
+    })} />
+    
+    <link rel="canonical" href={canonicalURL} />
 
     <!-- Prevent flash of wrong theme -->
     <script is:inline>
