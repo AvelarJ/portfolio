@@ -5,5 +5,5 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://jordan-avelar.com",
-  integrations: [tailwind(), react(), sitemap()],
+  integrations: [tailwind(), react(), sitemap({ lastmod: new Date() })],
 });

@@ -4,7 +4,7 @@ Jordan Avelar is a Computer Science graduate from Western University specializin
 
 ## Pages
 - /: Portfolio homepage — about, experience timeline, featured projects, contact
-- /dev-stack: Tools, languages, and hardware used day-to-day
+- /dev-stack/: Tools, languages, and hardware used day-to-day
 
 ## Contact
 - Email: javelar@uwo.ca
