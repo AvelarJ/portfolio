@@ -11,6 +11,8 @@ interface InteractiveHoverButtonProps {
   successText?: string
   classes?: string
   href?: string
+  target?: string
+  rel?: string
   onClick?: () => void
   externalStatus?: 'idle' | 'loading' | 'success'
   type?: 'submit' | 'button' | 'reset'
@@ -22,6 +24,8 @@ export default function InteractiveHoverButton({
   successText = 'Complete!',
   classes,
   href,
+  target,
+  rel,
   onClick,
   externalStatus,
   type = 'button',
@@ -117,6 +121,8 @@ export default function InteractiveHoverButton({
     return (
       <motion.a
         href={href}
+        target={target}
+        rel={rel}
         className={className}
         layout
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}

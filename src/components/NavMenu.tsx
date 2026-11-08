@@ -6,7 +6,7 @@ const links = [
   { href: '/#about', label: 'About' },
   { href: '/#experience', label: 'Experience' },
   { href: '/#projects', label: 'Projects' },
-  { href: '/dev-stack/', label: 'Setup' },
+  { href: '/dev-stack/', label: 'My Development Tools' },
   { href: '/#contact', label: 'Contact' },
 ]
 

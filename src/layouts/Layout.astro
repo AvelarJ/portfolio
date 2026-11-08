@@ -61,7 +61,7 @@ const ogImageURL = new URL("/og-image.png", Astro.site);
       "email": "javelar@uwo.ca"
     })} />
     
-    <link rel="canonical" href={canonicalURL} />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
 
     <!-- Prevent flash of wrong theme -->
     <script is:inline>

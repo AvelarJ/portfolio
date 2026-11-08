@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef } from "react";
-import { Trophy, ChevronRight, ChevronDown } from "lucide-react";
-import HeroBadge from "./ui/hero-badge";
+import { ChevronDown } from "lucide-react";
 import InteractiveHoverButton from "./ui/interactive-hover-button";
 
 // Colors are driven entirely by CSS variables --radial-hero-bg / --radial-hero-ink
@@ -525,22 +524,6 @@ export function RadialHero() {
             padding: "2rem 3rem",
           }}
         >
-          <div
-            className="mb-6 hero-child"
-            style={{ "--delay": "0ms" } as React.CSSProperties}
-          >
-            <HeroBadge
-              href="https://avelarj.github.io/penaltynet/?ref=jordan-avelar.com"
-              target="_blank"
-              rel="noopener"
-              text="NEW - Check out the 2026 World Cup Penalty Dashboard"
-              icon={<Trophy className="h-4 w-4" />}
-              endIcon={<ChevronRight className="h-4 w-4" />}
-              variant="outline"
-              size="sm"
-            />
-          </div>
-
           <h1
             className="mb-4 text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl hero-child"
             style={{ "--delay": "70ms" } as React.CSSProperties}
