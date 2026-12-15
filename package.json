@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test:physics": "node scripts/test-physics.ts"
+    "test:physics": "node scripts/test-physics.ts",
+    "og": "node scripts/og/render.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",

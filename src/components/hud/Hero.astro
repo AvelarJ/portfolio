@@ -18,6 +18,10 @@ const year = new Date().getFullYear();
 
 // Tracer: tee (bottom left) → landing target. Keep in sync with .ball-dot offset-path.
 const TRACER = "M 150 560 Q 500 -40 800 420";
+
+// The tracer starts left and curls right: a slice. The callout owns it.
+// Apex of the quadratic above (dy/dt = 0 at t ≈ 0.566): keep in sync if TRACER changes.
+const APEX = { x: 530, y: 220 };
 ---
 
 <section class="hero" aria-label="Introduction">
@@ -54,7 +58,15 @@ const TRACER = "M 150 560 Q 500 -40 800 420";
     <circle class="ball-dot" r="5" fill="#fff" />
     <g font-family="JetBrains Mono" font-size="10" letter-spacing="1.2" class="target-label">
       <text x="930" y="408" fill="#e9b949">TARGET // PROJECTS</text>
-      <text x="930" y="422" fill="#8a929c">{GOLF.carry.value}.0 {GOLF.carry.unit} · ON LINE</text>
+      <text x="930" y="422" fill="#8a929c">{GOLF.carry.value}.0 {GOLF.carry.unit} · 31 YD RIGHT</text>
+    </g>
+    <g class="slice-callout" font-family="JetBrains Mono" font-size="10" letter-spacing="1.2" text-anchor="middle">
+      <text x={APEX.x} y={APEX.y - 70} fill="#e9b949">SHOT SHAPE: SLICE ↘</text>
+      <text x={APEX.x} y={APEX.y - 52} fill="#b9bfc8">Working on straightening out</text>
+      <text x={APEX.x} y={APEX.y - 38} fill="#b9bfc8">the slice off the tee…</text>
+      <path d={`M${APEX.x} ${APEX.y - 28} V${APEX.y - 8}`} stroke="#c6f24e" stroke-opacity=".6" />
+      <path d={`M${APEX.x - 4} ${APEX.y - 13} L${APEX.x} ${APEX.y - 8} L${APEX.x + 4} ${APEX.y - 13}`} stroke="#c6f24e" stroke-opacity=".6" />
+      <circle cx={APEX.x} cy={APEX.y} r="3" fill="#c6f24e" />
     </g>
   </svg>
 
@@ -185,7 +197,7 @@ const TRACER = "M 150 560 Q 500 -40 800 420";
   .has-tip:hover .tip, .has-tip:focus .tip, .has-tip:focus-within .tip { opacity: 1; transform: none; }
 
   @media (max-width: 1023px) {
-    .log { display: none; }
+    .log, .slice-callout { display: none; }
   }
   @media (max-width: 767px) {
     .hero { height: auto; }
@@ -199,7 +211,7 @@ const TRACER = "M 150 560 Q 500 -40 800 420";
     .tiles { position: relative; left: auto; right: auto; bottom: auto; margin-top: 20px; grid-template-columns: 1fr 1fr; }
     .tile:last-child { grid-column: 1 / -1; }
     .tile dd { font-size: 22px; }
-    .target-label { display: none; }
+    .target-label, .slice-callout { display: none; }
   }
 </style>
 

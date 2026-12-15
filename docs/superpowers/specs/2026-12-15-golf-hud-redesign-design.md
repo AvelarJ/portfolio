@@ -85,6 +85,7 @@ Dark only. The light/dark toggle was removed on purpose (`ThemeToggle.astro` del
 ### Homepage `/` (`src/pages/index.astro`)
 1. **Hero** (`src/components/hud/Hero.astro`)
    - Range floor in perspective with yardage markers; an animated ball tracer lands in a **target made from the old radial hero** (rings + triangles laid flat), labelled "Target // Projects".
+   - **The tracer is a slice** (starts left of the target line, curls right), and the site owns it: a callout above the apex reads "Shot shape: slice ↘ · Working on straightening out the slice off the tee…" and the target label says "31 yd right". The callout shows at 1024px and wider (hidden where the shot log is hidden). Its position comes from `APEX` in `Hero.astro`; recompute it if `TRACER` changes.
    - Name, role, short bio (Statistics Canada, side projects, open source, golf).
    - **Shot log** (top right, desktop ≥1024px): first five GitHub projects with language stripe, language code and a golf club (*extra*, just for fun).
    - **Shard button** (bottom right): hover shows "Practice green". Clicking drops the ball into a cup, then goes to `/green` (skipped with reduced motion or modifier-click).
@@ -167,7 +168,7 @@ Still open:
 | Item | Where | Notes |
 |---|---|---|
 | ParSave link | `NOW_BUILDING.url` | Add a repo or demo URL when one exists; the name becomes a link |
-| OG image | `public/og-image.png` | Still the old design. Jordan suggested their LinkedIn profile photo; Claude can't fetch it (LinkedIn needs a login), so it's unchanged. Option: drop the photo into `public/` and Claude builds a 1200×630 card in the HUD style around it |
+| OG image | `public/og-image.png` | **Done** (2026-12-15): "Player card" built from `public/JAvelarHeadshot.jpg`. Source is `scripts/og/card.html`; after changing the handicap, latest round or stack, edit the numbers there and run `npm run og` (uses local Chrome or Edge, or `CHROME_PATH`) |
 | Wording | `index.astro`, `Hero.astro` | Bio approved by Jordan. Off the clock changed to **Golf · Gaming** |
 
 ---
@@ -204,7 +205,7 @@ Goal: the hero's numbers (carry, ball speed and more) and possibly a real tracer
 - A "hole in one" gold flash or confetti on the green.
 - Clicking a shot-log row fires a fresh tracer before opening the project.
 - A short "boot-up" entrance for the hero (panels drawing in) on first visit.
-- Regenerate the OG image from the hero.
+- An "updated <date>" line on the OG card once handicap data is automatic.
 - Setup page (`/dev-stack`) restyled as a "loadout" with the gear-card look.
 
 ---
