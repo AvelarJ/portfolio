@@ -1,0 +1,217 @@
+---
+// Homepage hero: a golf launch-monitor screen in the HUD style.
+// Static SVG + CSS animation; the only JS is the shard click animation.
+import Shard from "./Shard.astro";
+import { CLUBS, GOLF, PROFILE, languageCode, languageColor } from "../../config/site";
+import type { Project } from "../../lib/github";
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+
+const shots = projects.slice(0, 5);
+const langs = [...new Set(projects.map((p) => p.language).filter(Boolean))] as string[];
+const stackLabel = langs.slice(0, 2).map(languageCode).join("/") || "—";
+const two = (n: number) => String(n).padStart(2, "0");
+const year = new Date().getFullYear();
+
+// Tracer: tee (bottom left) → landing target. Keep in sync with .ball-dot offset-path.
+const TRACER = "M 150 560 Q 500 -40 800 420";
+---
+
+<section class="hero" aria-label="Introduction">
+  <svg class="range" viewBox="0 0 1180 640" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="tracer-grad" x1="0" x2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".15" />
+        <stop offset="1" stop-color="#c6f24e" />
+      </linearGradient>
+    </defs>
+    <g stroke="#1e252c" stroke-width="1">
+      <path d="M-100 640 L590 300 L1280 640" /><path d="M160 640 L590 300 L1020 640" /><path d="M390 640 L590 300 L790 640" />
+      <path d="M0 520 L1180 520" /><path d="M0 438 L1180 438" /><path d="M0 388 L1180 388" />
+      <path d="M0 356 L1180 356" /><path d="M0 334 L1180 334" /><path d="M0 318 L1180 318" />
+      <path d="M0 300 L1180 300" stroke="#2e3740" />
+    </g>
+    <g font-family="JetBrains Mono" font-size="10" fill="#4a535d" letter-spacing="1.5">
+      <text x="560" y="514">100 YD</text><text x="560" y="432">150</text><text x="560" y="382">200</text><text x="560" y="350">250</text>
+    </g>
+    <!-- Landing target: the old radial hero, laid flat on the range -->
+    <g transform="translate(800 420) scale(1 .32)" class="land">
+      <g class="spin">
+        <circle r="120" stroke="#e9b949" stroke-width="1.2" stroke-dasharray="3 7" />
+        <path d="M0 -120 V-100 M120 0 H100 M0 120 V100 M-120 0 H-100" stroke="#e9b949" stroke-width="2" />
+      </g>
+      <g class="spin-r">
+        <circle r="80" stroke="#e7e9ec" stroke-opacity=".35" />
+        <path d="M0 -80 L69 40 L-69 40 Z" stroke="#e7e9ec" stroke-opacity=".3" />
+        <path d="M0 80 L-69 -40 L69 -40 Z" stroke="#e7e9ec" stroke-opacity=".3" />
+      </g>
+      <circle r="34" stroke="#e9b949" /><circle r="5" fill="#e9b949" />
+    </g>
+    <path class="tracer" d={TRACER} stroke="url(#tracer-grad)" stroke-width="3" stroke-linecap="round" />
+    <circle class="ball-dot" r="5" fill="#fff" />
+    <g font-family="JetBrains Mono" font-size="10" letter-spacing="1.2" class="target-label">
+      <text x="930" y="408" fill="#e9b949">TARGET // PROJECTS</text>
+      <text x="930" y="422" fill="#8a929c">{GOLF.carry.value}.0 {GOLF.carry.unit} · ON LINE</text>
+    </g>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="copy">
+      <div class="hud-eyebrow">Developer profile · {year}</div>
+      <h1>{PROFILE.name.split(" ")[0]}<br />{PROFILE.name.split(" ").slice(1).join(" ")}</h1>
+      <p class="role">{PROFILE.role}</p>
+      <p class="bio hud-brk">
+        {PROFILE.title} at <b>{PROFILE.employer}</b>, where software meets data. On my own time I build side
+        projects, contribute to open source, and chase a lower handicap.
+      </p>
+    </div>
+
+    {shots.length > 0 && (
+      <div class="log hud-brk" aria-label="Featured projects">
+        <div class="log-h"><span>Shot log</span><span>Stack · club</span></div>
+        {shots.map((p, i) => (
+          <a class="log-r" href={p.url} target="_blank" rel="noopener noreferrer" style={`--tier:${languageColor(p.language)}`}>
+            <span class="i">{two(i + 1)}</span>
+            <span class="nm">{p.name}</span>
+            <span class="c">{languageCode(p.language)} · {CLUBS[i] ?? "PUTTER"}</span>
+          </a>
+        ))}
+        <a class="log-f" href="#projects">+ More shots loading… ↓</a>
+      </div>
+    )}
+
+    <a class="shard-btn" href="/green/" data-shard-link>
+      <span class="lbl"><b>Practice green</b><span>Take a putt →</span></span>
+      <span class="shard-wrap"><Shard size={80} /><span class="cup" aria-hidden="true"></span></span>
+    </a>
+
+    <dl class="tiles">
+      <div class="tile hl has-tip" tabindex="0" aria-describedby="tip-round">
+        <dt>Latest round <span class="tip-i" aria-hidden="true">i</span></dt><dd>{GOLF.latestRound.value}<span class="tip" role="tooltip" id="tip-round">{GOLF.syncNote}</span></dd>
+      </div>
+      <div class="tile"><dt>Projects</dt><dd>{two(projects.length)}</dd></div>
+      <div class="tile"><dt>Stack</dt><dd>{stackLabel}</dd></div>
+      <div class="tile has-tip" tabindex="0" aria-describedby="tip-hcp">
+        <dt>Handicap <span class="tip-i" aria-hidden="true">i</span></dt><dd>{GOLF.handicap.value.toFixed(1)}<span class="tip" role="tooltip" id="tip-hcp">{GOLF.syncNote}</span></dd>
+      </div>
+      <div class="tile"><dt>Currently</dt><dd class="txt">{PROFILE.employer}<br /><i>● Building side projects</i></dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: clamp(640px, 100svh, 880px);
+    overflow: hidden;
+    border-bottom: 1px solid var(--hud-line-2);
+  }
+  .range { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tracer { stroke-dasharray: 1500; stroke-dashoffset: 1500; animation: tracer-draw 3.6s cubic-bezier(.3,.1,.3,1) .4s infinite; }
+  .ball-dot { offset-path: path("M 150 560 Q 500 -40 800 420"); animation: tracer-fly 3.6s cubic-bezier(.3,.1,.3,1) .4s infinite; }
+  @keyframes tracer-draw { 0% { stroke-dashoffset: 1500; } 68%, 100% { stroke-dashoffset: 0; } }
+  @keyframes tracer-fly { 0% { offset-distance: 0%; opacity: 1; } 68% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+  .spin-r { transform-box: fill-box; transform-origin: center; animation: spin 60s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .land { animation: land 3.6s .4s infinite; }
+  @keyframes land { 0%, 66% { opacity: .4; } 70% { opacity: 1; } 100% { opacity: .4; } }
+
+  .hero-inner { position: relative; z-index: 2; max-width: 1280px; height: 100%; margin: 0 auto; }
+
+  .copy { position: absolute; left: clamp(18px, 3vw, 36px); top: 120px; max-width: 520px; }
+  h1 {
+    font: 700 clamp(58px, 7.2vw, 92px)/.88 "Rajdhani", sans-serif;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    margin-top: 14px;
+    color: var(--hud-ink);
+  }
+  .role { font: 500 18px "Rajdhani", sans-serif; letter-spacing: .32em; text-transform: uppercase; color: var(--hud-dim); margin-top: 12px; }
+  .bio { margin-top: 24px; padding: 14px 16px; max-width: 420px; font: 14.5px/1.6 "Inter Variable", sans-serif; color: var(--hud-text); background: rgba(10, 13, 15, .6); }
+  .bio b { color: var(--hud-ink); font-weight: 600; }
+
+  .log { position: absolute; right: clamp(18px, 3vw, 36px); top: 96px; width: 330px; background: rgba(14, 17, 21, .9); border: 1px solid var(--hud-line); }
+  .log-h { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--hud-line); font: 500 10px "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--hud-dim); text-transform: uppercase; }
+  .log-r { position: relative; display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; padding: 9px 14px 9px 18px; border-bottom: 1px solid #191e24; align-items: center; transition: background .2s; }
+  .log-r::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; background: var(--tier); }
+  .log-r:hover { background: #151a20; }
+  .log-r:hover .nm { color: var(--hud-gold); }
+  .log-r .i { font: 11px "JetBrains Mono", monospace; color: var(--hud-dim); }
+  .log-r .nm { font: 600 17px/1.1 "Rajdhani", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-ink); transition: color .2s; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log-r .c { font: 10px "JetBrains Mono", monospace; color: var(--tier); letter-spacing: .08em; }
+  .log-f { display: block; padding: 9px 14px; font: 10px "JetBrains Mono", monospace; color: #5b636d; letter-spacing: .12em; transition: color .2s; }
+  .log-f:hover { color: var(--hud-gold); }
+
+  .shard-btn { position: absolute; right: clamp(34px, 4.5vw, 56px); bottom: 150px; display: flex; align-items: center; gap: 14px; color: var(--hud-ink); }
+  .shard-btn .lbl { text-align: right; opacity: 0; transform: translateX(8px); transition: opacity .25s, transform .25s; }
+  .shard-btn:hover .lbl, .shard-btn:focus-visible .lbl { opacity: 1; transform: none; }
+  .lbl b { display: block; font: 700 15px "Rajdhani", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--hud-shard); }
+  .lbl span { font: 10px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--hud-dim); text-transform: uppercase; }
+  .shard-wrap { position: relative; display: block; width: 80px; height: 80px; }
+  .shard-btn:hover :global(.shard) { filter: drop-shadow(0 0 22px rgba(210, 228, 255, .9)); transform: scale(1.08); }
+  .shard-btn:hover :global(.shard-ring) { animation-duration: 5s; }
+  .cup { position: absolute; left: 50%; bottom: -6px; width: 46px; height: 10px; margin-left: -23px; border-radius: 50%; background: #030504; border: 1px solid var(--hud-gold); opacity: 0; transition: opacity .2s; }
+  /* Click: the ball drops into a cup, then the page changes (see script) */
+  .shard-btn.sinking .cup { opacity: 1; }
+  .shard-btn.sinking :global(.shard) { animation: none; }
+  .shard-btn.sinking :global(.shard-ball) { animation: sink .5s .12s cubic-bezier(.5, 0, .9, .4) forwards; }
+  .shard-btn.sinking :global(.shard-ring) { opacity: 0; transition: opacity .2s; }
+  @keyframes sink { to { transform: translateY(34px) scale(.4); opacity: 0; } }
+
+  .tiles { position: absolute; left: clamp(18px, 3vw, 36px); right: clamp(18px, 3vw, 36px); bottom: 28px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--hud-line); border: 1px solid var(--hud-line); }
+  .tile { background: rgba(12, 15, 18, .95); padding: 13px 16px; }
+  .tile dt { font: 500 10px "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--hud-dim); text-transform: uppercase; }
+  .tile dd { font: 600 28px/1.1 "JetBrains Mono", monospace; letter-spacing: -.04em; margin-top: 6px; white-space: nowrap; color: var(--hud-ink); }
+  .tile dd small { font-size: 11px; color: var(--hud-dim); margin-left: 4px; letter-spacing: .05em; }
+  .tile.hl dd { color: var(--hud-gold); }
+  .tile dd.txt { font-size: 14px; letter-spacing: .04em; margin-top: 10px; white-space: normal; line-height: 1.35; }
+  .tile dd.txt i { font-style: normal; color: var(--hud-ok); }
+
+  /* Golf Canada sync tips on Latest round + Handicap */
+  .has-tip { position: relative; cursor: help; outline: none; }
+  .has-tip:focus-visible { box-shadow: inset 0 0 0 1px var(--hud-gold); }
+  .tip-i { display: inline-grid; place-items: center; width: 13px; height: 13px; margin-left: 4px; border: 1px solid var(--hud-dim); border-radius: 50%; font: 600 8px/1 "JetBrains Mono", monospace; letter-spacing: 0; vertical-align: 1px; transition: color .2s, border-color .2s; }
+  .has-tip:hover .tip-i, .has-tip:focus-visible .tip-i { color: var(--hud-gold); border-color: var(--hud-gold); }
+  .tip {
+    position: absolute; left: 8px; bottom: calc(100% + 8px); z-index: 5; width: 240px;
+    padding: 10px 12px; background: #0e1216; border: 1px solid var(--hud-gold);
+    font: 12px/1.5 "Inter Variable", sans-serif; letter-spacing: 0; text-transform: none; white-space: normal; color: var(--hud-text);
+    opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .has-tip:hover .tip, .has-tip:focus .tip, .has-tip:focus-within .tip { opacity: 1; transform: none; }
+
+  @media (max-width: 1023px) {
+    .log { display: none; }
+  }
+  @media (max-width: 767px) {
+    .hero { height: auto; }
+    .range { height: 380px; top: 170px; opacity: .85; }
+    .hero-inner { padding: 84px 18px 24px; }
+    .copy { position: relative; left: auto; top: auto; }
+    .role { font-size: 14px; letter-spacing: .26em; }
+    .bio { margin-top: 190px; font-size: 14px; }
+    .shard-btn { right: 22px; bottom: auto; top: 322px; }
+    .shard-btn .lbl { opacity: 1; transform: none; }
+    .tiles { position: relative; left: auto; right: auto; bottom: auto; margin-top: 20px; grid-template-columns: 1fr 1fr; }
+    .tile:last-child { grid-column: 1 / -1; }
+    .tile dd { font-size: 22px; }
+    .target-label { display: none; }
+  }
+</style>
+
+<script>
+  // Shard click: drop the ball into a cup, then go to the green.
+  document.querySelectorAll<HTMLAnchorElement>("[data-shard-link]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      a.classList.add("sinking");
+      setTimeout(() => { location.href = a.href; }, 650);
+    });
+  });
+</script>

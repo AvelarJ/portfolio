@@ -1,0 +1,101 @@
+---
+// The "golf ball shard": an original glowing white orb, dimpled like a golf
+// ball with a crystal shine. A nod to Destiny's ascendant shard, not a copy.
+// Drawn at build time as plain SVG; animation is CSS only.
+interface Props {
+  /** Rendered size in px. */
+  size?: number;
+  /** Small, simplified version for the nav. */
+  icon?: boolean;
+  class?: string;
+}
+const { size = 80, icon = false, class: className = "" } = Astro.props;
+
+const uid = Math.random().toString(36).slice(2, 8);
+const R = 30;
+const N = icon ? 60 : 150;
+const golden = Math.PI * (3 - Math.sqrt(5));
+const tilt = 0.5;
+const f = (n: number) => n.toFixed(2);
+
+const dimples: { cx: string; cy: string; rx: string; ry: string; rot: string; op: string }[] = [];
+for (let i = 0; i < N; i++) {
+  const y = 1 - (i / (N - 1)) * 2;
+  const rr = Math.sqrt(1 - y * y);
+  const th = golden * i;
+  const x = Math.cos(th) * rr;
+  const z = Math.sin(th) * rr;
+  const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+  const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+  if (z2 <= 0.08) continue; // back of the ball
+  const px = x * R, py = y2 * R, rad = icon ? 3.2 : 2.1;
+  dimples.push({
+    cx: f(px), cy: f(py),
+    rx: f(rad * z2), ry: f(rad),
+    rot: f((Math.atan2(py, px) * 180) / Math.PI),
+    op: f(0.25 + 0.5 * (1 - z2)),
+  });
+}
+---
+
+<svg
+  class:list={["shard", { "shard--icon": icon }, className]}
+  viewBox="-50 -50 100 100"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <radialGradient id={`b${uid}`} cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset=".55" stop-color="#e4ecfa" />
+      <stop offset=".85" stop-color="#aebbd6" />
+      <stop offset="1" stop-color="#7f8cad" />
+    </radialGradient>
+    <radialGradient id={`a${uid}`}>
+      <stop offset=".55" stop-color="#dce8ff" stop-opacity=".55" />
+      <stop offset="1" stop-color="#dce8ff" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id={`c${uid}`}><circle r={R} /></clipPath>
+  </defs>
+
+  <circle r="46" fill={`url(#a${uid})`} />
+  {!icon && (
+    <g class="shard-ring">
+      <circle r="44" fill="none" stroke="#e9b949" stroke-opacity=".75" stroke-width="1" stroke-dasharray="2 5" />
+      <path d="M0 -44 V-38 M44 0 H38 M0 44 V38 M-44 0 H-38" stroke="#e9b949" stroke-width="1.6" />
+    </g>
+  )}
+  <g class="shard-ball">
+    <circle r={R} fill={`url(#b${uid})`} />
+    <g clip-path={`url(#c${uid})`}>
+      {dimples.map((d) => (
+        <ellipse cx={d.cx} cy={d.cy} rx={d.rx} ry={d.ry} transform={`rotate(${d.rot} ${d.cx} ${d.cy})`} fill="#7c8aa8" fill-opacity={d.op} />
+      ))}
+    </g>
+    {!icon && (
+      <>
+        <g clip-path={`url(#c${uid})`} stroke="#ffffff" stroke-opacity=".55" stroke-width=".6" fill="none">
+          <path d="M-30 -6 L-8 -22 L14 -14 L30 -4 M-8 -22 L-4 2 L14 -14 M-4 2 L-30 -6 M-4 2 L10 22 L30 -4 M-4 2 L-18 24" />
+        </g>
+        <path d="M-8 -22 L14 -14 L-4 2 Z" fill="#ffffff" fill-opacity=".35" clip-path={`url(#c${uid})`} />
+      </>
+    )}
+    <ellipse cx="-11" cy="-13" rx="9" ry="5" transform="rotate(-35 -11 -13)" fill="#fff" fill-opacity=".85" />
+    <circle r={R} fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1" />
+  </g>
+</svg>
+
+<style>
+  .shard {
+    overflow: visible;
+    filter: drop-shadow(0 0 10px rgba(200, 220, 255, 0.45));
+    transition: filter 0.25s, transform 0.25s;
+  }
+  .shard:not(.shard--icon) { animation: shard-bob 3.2s ease-in-out infinite; }
+  .shard-ring { transform-box: fill-box; transform-origin: center; animation: shard-spin 40s linear infinite; }
+  .shard-ball { transform-box: fill-box; transform-origin: center; }
+  @keyframes shard-bob { 50% { translate: 0 -5px; } }
+  @keyframes shard-spin { to { transform: rotate(360deg); } }
+</style>

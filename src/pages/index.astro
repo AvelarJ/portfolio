@@ -1,217 +1,189 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Nav from "../components/Nav.astro";
-import { RadialHero } from "../components/RadialHero";
+import Footer from "../components/Footer.astro";
+import Hero from "../components/hud/Hero.astro";
+import ActivityGrid from "../components/hud/ActivityGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import InteractiveHoverButton from "../components/ui/interactive-hover-button";
 import ContactForm from "../components/ContactForm";
 import { GITHUB_USERNAME, FEATURED_REPOS } from "../config/projects";
+import { CLUBS, EXPERIENCE, EXTRA_PROJECTS, NOW_BUILDING, PROFILE } from "../config/site";
+import { fetchProjects } from "../lib/github";
 
-interface GitHubRepo {
-  name: string;
-  description: string | null;
-  stargazers_count: number;
-  language: string | null;
-  html_url: string;
-}
-
-interface Project {
-  name: string;
-  description: string | null;
-  language: string | null;
-  stars: number;
-  url: string;
-}
-
-function formatName(repo: string): string {
-  return repo
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function extractReadmeDescription(base64Content: string): string | null {
-  let text: string;
-  try {
-    text = atob(base64Content);
-  } catch {
-    return null;
-  }
-
-  const lines = text.split("\n");
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) continue;
-    if (line.startsWith("#")) continue;
-    if (/^[-*_]{3,}$/.test(line)) continue;
-    if (line.startsWith("<") || line.startsWith("<!--")) continue;
-    if (/!\[.*?\]\(.*?(shields\.io|badge|img\.shields).*?\)/.test(line)) continue;
-    if (/^\[!\[/.test(line)) continue;
-
-    // Strip inline markdown
-    const prose = line
-      .replace(/\*\*(.+?)\*\*/g, "$1")
-      .replace(/__(.+?)__/g, "$1")
-      .replace(/\*(.+?)\*/g, "$1")
-      .replace(/_(.+?)_/g, "$1")
-      .replace(/`(.+?)`/g, "$1")
-      .replace(/\[(.+?)\]\(.+?\)/g, "$1")
-      .trim();
-
-    if (prose.length > 20) return prose;
-  }
-  return null;
-}
-
-async function fetchProject(username: string, repo: string): Promise<Project | null> {
-  try {
-    const base = `https://api.github.com/repos/${username}/${repo}`;
-    const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
-    if (import.meta.env.GITHUB_TOKEN) {
-      headers["Authorization"] = `Bearer ${import.meta.env.GITHUB_TOKEN}`;
-    }
-    const [repoRes, readmeRes] = await Promise.all([
-      fetch(base, { headers }),
-      fetch(`${base}/readme`, { headers }),
-    ]);
-
-    if (!repoRes.ok) return null;
-    const repoData: GitHubRepo = await repoRes.json();
-
-    let description: string | null = repoData.description;
-    if (readmeRes.ok) {
-      const readmeData = await readmeRes.json();
-      const prose = extractReadmeDescription(readmeData.content ?? "");
-      if (prose) description = prose;
-    }
-
-    return {
-      name: formatName(repo),
-      description,
-      language: repoData.language,
-      stars: repoData.stargazers_count,
-      url: repoData.html_url,
-    };
-  } catch {
-    return null;
-  }
-}
-
-const projects = (
-  await Promise.all(FEATURED_REPOS.map((repo) => fetchProject(GITHUB_USERNAME, repo)))
-).filter((p): p is Project => p !== null);
+const projects = await fetchProjects(GITHUB_USERNAME, FEATURED_REPOS);
+const stack = [...new Set(projects.map((p) => p.language).filter(Boolean))].join(" · ") || "Go · Python";
 ---
 
 <Layout title="Jordan Avelar — Full-Stack Developer">
   <Nav />
+  <Hero projects={projects} />
 
-  <!-- Hero -->
-  <RadialHero client:load />
-
-  <main id="main-content" class="max-w-5xl mx-auto px-6 pt-16 pb-24 space-y-32">
-
+  <main id="main-content">
     <!-- About -->
-    <section id="about" class="space-y-4" data-animate>
-      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">About</h2>
-      <div class="space-y-4 text-base text-secondary max-w-2xl leading-relaxed">
-        <p>
-          I'm Jordan Avelar, a Computer Science graduate from Western University with a focus on full-stack development and a strong foundation in data science and machine learning.
-        </p>
-        <p>
-          I care about building software that is both functional and well-crafted — recently I've been sharpening my design sensibility alongside my engineering skills.
-        </p>
-        <p>
-          Take a look at my work below, or grab a copy of my <a href="/Jordan_Avelar_Resume.pdf" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline underline-offset-4">resume</a> — and feel free to reach out if you'd like to connect.
-        </p>
-      </div>
-    </section>
+    <section id="about" class="sec">
+      <div class="about">
+        <div class="txt" data-animate>
+          <div class="hud-eyebrow">About</div>
+          <h2 class="hud-h2">Software, data and golf</h2>
+          <p>
+            I'm a Computer Science graduate from Western University with a focus on full-stack development and a
+            foundation in data science and machine learning. I now work as a {PROFILE.title} at <b>{PROFILE.employer}</b>.
+          </p>
+          <p>
+            Outside work I'm building more side projects and getting into open source, and this site is where
+            they land. When I'm not coding I'm at the range, which is why the site looks like a launch monitor.
+          </p>
+          <ActivityGrid />
+        </div>
 
-    <!-- Experience -->
-    <section id="experience" class="space-y-6">
-      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase" data-animate>Experience</h2>
-      <ol class="relative border-l border-border space-y-8 ml-2">
-        {[
-          { year: "2018", text: "Started CS classes in high school" },
-          { year: "2019", text: "Enrolled in Computer Science — Western University" },
-          { year: "2022", text: "Work term as Data Analyst / Developer — Statistics Canada" },
-          { year: "2023", text: "Graduated with a B.S. in Computer Science — Western University" },
-          { year: "2023-2024", text: "Full-time contract — Statistics Canada" },
-          { year: "2024-2025", text: "Service Coordinator — CF Industrial" },
-        ].map((entry, i) => (
-          <li class="pl-6 relative" data-animate style={`--delay: ${i * 80}ms`}>
-            <span class="absolute left-0 top-1.5 -translate-x-1/2 w-2 h-2 rounded-full bg-border ring-2 ring-background" />
-            <time class="font-mono text-xs text-secondary">{entry.year}</time>
-            <p class="mt-0.5 text-sm text-secondary leading-relaxed">{entry.text}</p>
-          </li>
-        ))}
-      </ol>
+        <div class="side" data-animate style="--delay: 120ms">
+          <dl class="dossier hud-panel hud-brk">
+            <div class="row"><dt>Name</dt><dd>{PROFILE.name}</dd></div>
+            <div class="row"><dt>Currently</dt><dd>{PROFILE.title} · {PROFILE.employer}</dd></div>
+            <div class="row"><dt>Education</dt><dd>BSc CS · Western</dd></div>
+            <div class="row"><dt>Stack</dt><dd>{stack}</dd></div>
+            <div class="row"><dt>Off the clock</dt><dd>Golf · Gaming</dd></div>
+            <div class="row"><dt>Open source</dt><dd class="ok">● Contributing</dd></div>
+            <div class="row"><dt>Résumé</dt><dd><a href={PROFILE.resume} target="_blank" rel="noopener noreferrer">Download PDF ↓</a></dd></div>
+          </dl>
+
+          <div class="timeline">
+            <div class="hud-label">Career · round history</div>
+            <ol>
+              {EXPERIENCE.map((e, i) => (
+                <li class:list={{ now: i === EXPERIENCE.length - 1 }}>
+                  <time>{e.year}</time>
+                  <span>{e.text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Projects -->
-    <section id="projects" class="space-y-6">
-      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase" data-animate>Projects</h2>
-      {projects.length > 0 ? (
-        <div class="grid sm:grid-cols-2 gap-4">
-          {projects.map((p, i) => (
-            <div
-              data-animate
-              style={`--delay: ${i * 80}ms`}
-              class={i === 0 ? "sm:col-span-2 min-w-0" : "min-w-0"}
-            >
-              <ProjectCard
-                name={p.name}
-                description={p.description}
-                language={p.language}
-                stars={p.stars}
-                url={p.url}
-                featured={i === 0}
-              />
-            </div>
-          ))}
+    <section id="projects" class="sec">
+      <div data-animate>
+        <div class="hud-eyebrow">Shot log</div>
+        <h2 class="hud-h2">Projects</h2>
+        <p class="sub">Pulled from GitHub when the site builds. The colour stripe shows each project's main language.</p>
+      </div>
+
+      {NOW_BUILDING.active && (
+        <div class="nowbar hud-panel hud-brk" data-animate>
+          <span class="pulse" aria-hidden="true"></span>
+          <div>
+            <div class="hud-label">Now building</div>
+            <div class="now-n">{NOW_BUILDING.url ? <a href={NOW_BUILDING.url}>{NOW_BUILDING.name}</a> : NOW_BUILDING.name}</div>
+            {NOW_BUILDING.blurb && <div class="now-b">{NOW_BUILDING.blurb}</div>}
+          </div>
         </div>
-      ) : (
-        <p class="text-base text-secondary">Projects failed to load.</p>
       )}
+
+      <div class="gear">
+        {EXTRA_PROJECTS.map((p) => (
+          <div data-animate>
+            <ProjectCard name={p.name} description={p.description} language={p.language} url={p.url} index={0} tag={p.tag} />
+          </div>
+        ))}
+        {projects.map((p, i) => (
+          <div data-animate style={`--delay: ${(i % 3) * 80}ms`}>
+            <ProjectCard
+              name={p.name}
+              description={p.description}
+              language={p.language}
+              stars={p.stars}
+              url={p.url}
+              index={i + 1}
+              club={CLUBS[i]}
+              updated={p.pushedAt}
+            />
+          </div>
+        ))}
+        <div class="slot" data-animate>
+          <span class="nm">Slot open</span>
+          <span>Next project lands here.</span>
+        </div>
+      </div>
+      {projects.length === 0 && <p class="sub">Couldn't reach GitHub when this page was built.</p>}
     </section>
-
-    <!-- Penalty Dashboard CTA -->
-    <div class="flex justify-center" data-animate>
-      <InteractiveHoverButton
-        href="https://avelarj.github.io/penaltynet/?ref=jordan-avelar.com"
-        target="_blank"
-        rel="noopener"
-        text="Check out the 2026 World Cup Penalty Dashboard"
-        client:load
-      />
-    </div>
-
-    <!-- Uses CTA -->
-    <div class="flex justify-center" data-animate>
-      <InteractiveHoverButton href="/dev-stack" text="View my setup" client:load />
-    </div>
 
     <!-- Contact -->
-    <section id="contact" class="space-y-6" data-animate>
-      <h2 class="text-xs font-medium text-secondary tracking-widest uppercase">Contact</h2>
-      <p class="text-base text-secondary max-w-lg leading-relaxed">
-        Open to new opportunities. Fill out the form or email me directly at{' '}
-        <a href="mailto:javelar@uwo.ca" class="text-accent hover:underline underline-offset-4">javelar@uwo.ca</a>
-      </p>
-      <br>
-      <ContactForm client:load />
+    <section id="contact" class="sec">
+      <div class="contact">
+        <div data-animate>
+          <div class="hud-eyebrow">Contact</div>
+          <h2 class="hud-h2">Say hello</h2>
+          <p class="sub">Not looking for a new role, but always happy to talk side projects, open source or golf.</p>
+          <div class="comms">
+            <a href={`mailto:${PROFILE.email}`}><span class="hud-label">Email</span><b>{PROFILE.email}</b></a>
+            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer"><span class="hud-label">GitHub</span><b>@{PROFILE.githubHandle} →</b></a>
+            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer"><span class="hud-label">LinkedIn</span><b>{PROFILE.name} →</b></a>
+            <a href={PROFILE.resume} target="_blank" rel="noopener noreferrer"><span class="hud-label">Résumé</span><b>PDF ↓</b></a>
+          </div>
+        </div>
+        <div class="form hud-panel hud-brk" data-animate style="--delay: 120ms">
+          <div class="hud-label form-h">Send a message</div>
+          <ContactForm client:visible />
+        </div>
+      </div>
     </section>
-
   </main>
 
-  <footer class="border-t border-border">
-    <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between text-xs text-secondary">
-      <span>© {new Date().getFullYear()} Jordan Avelar - All rights reserved.</span>
-      <div class="flex gap-4">
-        <a href="/dev-stack/" class="hover:text-foreground transition-colors">Dev Stack</a>
-        <a href="https://github.com/AvelarJ" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
-        <a href="https://linkedin.com/in/jordan-avelar" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">LinkedIn</a>
-        <a href="/Jordan_Avelar_Resume.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Resume</a>
-        <!-- Current path on RBPI can just be off / as files are saved to dist automatically by astro -->
-      </div>
-    </div>
-  </footer>
+  <Footer />
 </Layout>
+
+<style>
+  .sec { max-width: 1280px; margin: 0 auto; padding: 96px clamp(18px, 3vw, 36px); border-bottom: 1px solid var(--hud-line-2); scroll-margin-top: 40px; }
+  .sub { font: 14px/1.6 "Inter Variable", sans-serif; color: #9aa1ab; margin-top: 10px; max-width: 560px; }
+
+  .about { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: start; }
+  .about > *, .contact > * { min-width: 0; }
+  .txt p { font: 15px/1.7 "Inter Variable", sans-serif; color: var(--hud-text); margin-top: 14px; max-width: 580px; }
+  .txt p b { color: var(--hud-ink); font-weight: 600; }
+  .dossier .row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--hud-line-2); font: 12px "JetBrains Mono", monospace; letter-spacing: .08em; }
+  .dossier .row:last-child { border: 0; }
+  .dossier dt { color: var(--hud-dim); text-transform: uppercase; }
+  .dossier dd { color: var(--hud-ink); text-align: right; }
+  .dossier dd.ok { color: var(--hud-ok); }
+  .dossier dd a { color: var(--hud-gold); }
+  .dossier dd a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .timeline { margin-top: 28px; }
+  .timeline ol { margin-top: 12px; border-left: 1px solid var(--hud-line); }
+  .timeline li { position: relative; padding: 0 0 14px 18px; font: 13.5px/1.5 "Inter Variable", sans-serif; color: var(--hud-text); }
+  .timeline li::before { content: ""; position: absolute; left: -4px; top: 6px; width: 7px; height: 7px; background: var(--hud-line); transform: rotate(45deg); }
+  .timeline li.now::before { background: var(--hud-gold); box-shadow: 0 0 10px rgba(233, 185, 73, .6); }
+  .timeline time { display: block; font: 11px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--hud-dim); }
+  .timeline li.now time { color: var(--hud-gold); }
+
+  .nowbar { display: flex; align-items: center; gap: 18px; padding: 14px 18px; margin-top: 30px; flex-wrap: wrap; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--hud-lime); animation: pulse 2s infinite; flex: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(198, 242, 78, .6); } 70%, 100% { box-shadow: 0 0 0 10px transparent; } }
+  .now-n { font: 600 18px "Rajdhani", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-ink); }
+  .now-n a:hover { color: var(--hud-gold); }
+  .now-b { font: 13px "Inter Variable", sans-serif; color: var(--hud-dim); margin-top: 2px; }
+
+  .gear { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .gear > div { min-width: 0; }
+  .slot { border: 1px dashed var(--hud-line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 190px; text-align: center; font: 13px "Inter Variable", sans-serif; color: var(--hud-faint); }
+  .slot .nm { font: 700 22px "Rajdhani", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #59616b; }
+
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .comms { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--hud-line); border: 1px solid var(--hud-line); margin-top: 28px; }
+  .comms a { background: var(--hud-panel); padding: 16px 18px; transition: background .2s; min-width: 0; }
+  .comms a:hover { background: #141920; }
+  .comms b { display: block; font: 600 17px "Rajdhani", sans-serif; letter-spacing: .04em; margin-top: 6px; color: var(--hud-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .comms a:hover b { color: var(--hud-gold); }
+  .form { padding: 22px; }
+  .form-h { margin-bottom: 16px; }
+
+  @media (max-width: 1023px) {
+    .gear { grid-template-columns: 1fr 1fr; }
+    .about, .contact { grid-template-columns: 1fr; gap: 32px; }
+  }
+  @media (max-width: 639px) {
+    .sec { padding: 64px 18px; }
+    .gear { grid-template-columns: 1fr; }
+  }
+</style>

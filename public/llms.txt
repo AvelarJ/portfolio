@@ -1,9 +1,10 @@
 # Jordan Avelar — Full-Stack Developer
 
-Jordan Avelar is a Computer Science graduate from Western University specializing in full-stack development, data science, and machine learning. Open to new opportunities.
+Jordan Avelar is a Computer Science graduate from Western University specializing in full-stack development, data science, and machine learning. Currently a Data Analyst at Statistics Canada, building side projects and contributing to open source. Not looking for a new role.
 
 ## Pages
-- /: Portfolio homepage — about, experience timeline, featured projects, contact
+- /: Portfolio homepage — about, career timeline, featured projects, contact
+- /green/: Practice Green — a small browser putting game with sloped greens
 - /dev-stack/: Tools, languages, and hardware used day-to-day
 
 ## Contact
@@ -12,6 +13,11 @@ Jordan Avelar is a Computer Science graduate from Western University specializin
 - LinkedIn: https://linkedin.com/in/jordan-avelar
 
 ## Experience
+- Data Analyst — Statistics Canada (2026–present)
 - Data Analyst / Developer — Statistics Canada (2022 co-op; 2023–2024 full-time contract)
 - Service Coordinator — CF Industrial (2024–2025)
 - B.S. Computer Science — Western University (2023)
+
+## Projects
+- ParSave (in progress): a golf study and practice companion
+- 2026 World Cup Penalty Dashboard: https://avelarj.github.io/penaltynet/
