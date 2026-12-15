@@ -168,7 +168,7 @@ Still open:
 | Item | Where | Notes |
 |---|---|---|
 | ParSave link | `NOW_BUILDING.url` | Add a repo or demo URL when one exists; the name becomes a link |
-| OG image | `public/og-image.png` | **Done** (2026-12-15): "Player card" built from `public/JAvelarHeadshot.jpg`. Source is `scripts/og/card.html`; after changing the handicap, latest round or stack, edit the numbers there and run `npm run og` (uses local Chrome or Edge, or `CHROME_PATH`) |
+| OG image | `public/og-image.png` | **Done** (2026-12-15): "Player card" built from `public/JAvelarHeadshot.jpg`, with stats that rarely change: Occupation, Stack, Off the clock (golf numbers were dropped from the card as too informal and too quick to go stale). Source is `scripts/og/card.html`; after a job or stack change, edit it there and run `npm run og` (uses local Chrome or Edge, or `CHROME_PATH`) |
 | Wording | `index.astro`, `Hero.astro` | Bio approved by Jordan. Off the clock changed to **Golf · Gaming** |
 
 ---
