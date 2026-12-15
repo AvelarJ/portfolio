@@ -4,9 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 
 const links = [
   { href: '/#about', label: 'About' },
-  { href: '/#experience', label: 'Experience' },
   { href: '/#projects', label: 'Projects' },
-  { href: '/dev-stack/', label: 'My Development Tools' },
+  { href: '/dev-stack/', label: 'Setup' },
+  { href: '/green/', label: 'Practice green' },
   { href: '/#contact', label: 'Contact' },
 ]
 
@@ -39,7 +39,7 @@ export default function NavMenu() {
         aria-label="Toggle navigation menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="p-2 rounded-md text-foreground hover:bg-muted transition-colors duration-200"
+        className="p-2 text-foreground hover:text-accent transition-colors duration-200"
       >
         <MenuToggleIcon open={open} className="size-[18px]" duration={400} />
       </button>
@@ -51,7 +51,7 @@ export default function NavMenu() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="absolute right-0 top-full mt-4 min-w-36 rounded-lg border border-border bg-background shadow-sm overflow-hidden"
+            className="hud-brk absolute right-0 top-full mt-3 min-w-48 border border-border bg-[#0e1216] shadow-lg"
           >
             <nav className="flex flex-col py-1">
               {links.map((link) => (
@@ -59,7 +59,7 @@ export default function NavMenu() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="px-4 py-2.5 text-sm text-secondary hover:text-foreground hover:bg-muted transition-colors duration-150"
+                  className="font-hudmono px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-secondary hover:text-accent hover:bg-muted transition-colors duration-150"
                 >
                   {link.label}
                 </a>

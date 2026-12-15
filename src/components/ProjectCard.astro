@@ -1,38 +1,59 @@
 ---
+// A project as a HUD "gear" card: language stripe, name, blurb and stats.
+import { languageColor } from "../config/site";
+
 interface Props {
   name: string;
   description: string | null;
   language: string | null;
-  stars: number;
+  stars?: number;
   url: string;
-  featured?: boolean;
+  index: number;
+  club?: string;
+  updated?: string | null;
+  tag?: string;
 }
 
-const { name, description, language, stars, url, featured = false } = Astro.props;
+const { name, description, language, stars, url, index, club, updated, tag } = Astro.props;
+const updatedLabel = updated
+  ? new Date(updated).toLocaleDateString("en-CA", { month: "short", year: "2-digit" }).toUpperCase()
+  : null;
 ---
 
-<a
-  href={url}
-  target="_blank"
-  rel="noopener noreferrer"
-  class:list={[
-    "group block w-full p-6 rounded-lg border border-border bg-background hover:bg-muted transition-colors duration-200 h-full",
-    featured ? "border-l-2 border-l-accent" : "",
-  ]}
->
-  <div class="flex items-start justify-between gap-4">
-    <h3 class="font-medium text-primary group-hover:text-accent transition-colors duration-200">{name}</h3>
-    <span class="text-sm text-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-200 shrink-0">View project →</span>
-  </div>
-  {description && (
-    <p class="mt-2 text-sm text-secondary leading-relaxed line-clamp-2">{description}</p>
-  )}
-  <div class="mt-4 flex gap-3 items-center">
-    {language && (
-      <span class="font-mono text-xs text-secondary">{language}</span>
-    )}
-    {stars > 0 && (
-      <span class="text-xs text-secondary opacity-60">★ {stars}</span>
-    )}
+<a href={url} target="_blank" rel="noopener noreferrer" class="card" style={`--tier:${languageColor(language)}`}>
+  <div class="t"><span>{language ?? "Project"}</span><span>{tag ?? String(index).padStart(2, "0")}</span></div>
+  <h3 class="nm">{name}</h3>
+  {description && <p>{description}</p>}
+  <div class="stats">
+    {typeof stars === "number" && stars > 0 && <div>Stars<b>★ {stars}</b></div>}
+    {updatedLabel && <div>Updated<b>{updatedLabel}</b></div>}
+    {club && <div>Club<b>{club}</b></div>}
+    <div class="go">Open<b>→</b></div>
   </div>
 </a>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--hud-panel);
+    border: 1px solid var(--hud-line);
+    padding: 18px 18px 16px 22px;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: var(--hud-gold); transform: translateY(-3px); }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tier); }
+  .t { display: flex; justify-content: space-between; font: 500 10px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--tier); text-transform: uppercase; }
+  .t span:last-child { color: var(--hud-dim); }
+  .nm { font: 700 24px/1.05 "Rajdhani", sans-serif; letter-spacing: .04em; text-transform: uppercase; margin-top: 6px; color: var(--hud-ink); }
+  p { font: 13.5px/1.55 "Inter Variable", sans-serif; color: #9aa1ab; margin: 8px 0 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .nm { margin-bottom: 16px; }
+  .nm:has(+ p) { margin-bottom: 0; }
+  .stats { display: flex; gap: 22px; margin-top: auto; padding-top: 12px; border-top: 1px solid #1a1f25; }
+  .stats div { font: 10px "JetBrains Mono", monospace; color: var(--hud-dim); letter-spacing: .12em; text-transform: uppercase; }
+  .stats b { display: block; font: 600 15px "JetBrains Mono", monospace; color: var(--hud-ink); margin-top: 3px; letter-spacing: 0; }
+  .stats .go { margin-left: auto; text-align: right; }
+  .card:hover .go b { color: var(--hud-gold); }
+</style>

@@ -1,0 +1,24 @@
+@font-face{font-family:Rajdhani;font-weight:500;src:url(../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2)}
+@font-face{font-family:Rajdhani;font-weight:600;src:url(../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2)}
+@font-face{font-family:Rajdhani;font-weight:700;src:url(../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2)}
+@font-face{font-family:JBM;font-weight:500;src:url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0a0d0f;color:#e7e9ec}
+body{position:relative;font-family:Inter,sans-serif;
+ background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:40px 40px}
+.eb{font:500 15px JBM,monospace;letter-spacing:.2em;color:#e9b949;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.eb::before{content:"";width:34px;height:1px;background:#e9b949}
+h1{font:700 112px/.86 Rajdhani,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.role{font:600 26px Rajdhani,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#b9bfc8}
+.role b{color:#e9b949;font-weight:600}
+.tag{font:400 22px/1.45 Inter,sans-serif;color:#b9bfc8}
+.stats{display:flex;border:1px solid #262c33;background:#0e1216e6}
+.stat{padding:14px 22px;border-right:1px solid #262c33}.stat:last-child{border-right:0}
+.stat dt{font:500 12px JBM,monospace;letter-spacing:.16em;color:#8a929c;text-transform:uppercase}
+.stat dd{font:700 38px/1.1 Rajdhani,sans-serif;color:#e7e9ec;margin-top:4px}
+.stat dd.g{color:#e9b949}
+.url{font:500 16px JBM,monospace;letter-spacing:.18em;color:#8a929c}
+.url b{color:#c6f24e;font-weight:500}
+.brk{position:absolute;width:26px;height:26px;border-color:#e9b949;border-style:solid}
+.tl{border-width:2px 0 0 2px}.tr{border-width:2px 2px 0 0}.bl{border-width:0 0 2px 2px}.br{border-width:0 2px 2px 0}

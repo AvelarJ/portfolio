@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import InteractiveHoverButton from './ui/interactive-hover-button'
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xlgoegko'
 
@@ -34,12 +33,12 @@ export default function ContactForm() {
   }
 
   const inputClass =
-    'w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-accent transition-colors'
+    'w-full border border-border bg-[#0e1216] px-4 py-3 text-sm text-foreground placeholder:text-[#59616b] focus:outline-none focus:border-accent transition-colors'
 
   if (status === 'success') {
     return (
       <div className="space-y-2">
-        <p className="text-sm text-secondary">Message sent — I'll be in touch soon.</p>
+        <p className="text-sm text-[#7fd99a]">Message sent. I'll be in touch soon.</p>
         <button
           onClick={() => { setContact(''); setMessage(''); setStatus('idle') }}
           className="text-xs text-accent hover:underline underline-offset-4"
@@ -51,9 +50,9 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
+    <form onSubmit={handleSubmit} className="space-y-4 w-full">
       <div className="space-y-1.5">
-        <label htmlFor="contact" className="text-xs font-medium text-secondary tracking-wide">
+        <label htmlFor="contact" className="hud-label">
           Your email or contact info
         </label>
         <input
@@ -69,7 +68,7 @@ export default function ContactForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="message" className="text-xs font-medium text-secondary tracking-wide">
+        <label htmlFor="message" className="hud-label">
           Message
         </label>
         <textarea
@@ -85,14 +84,9 @@ export default function ContactForm() {
       </div>
 
       <div className="flex flex-col items-end gap-2">
-        <InteractiveHoverButton
-          type="submit"
-          text="Send message"
-          loadingText="Sending..."
-          successText="Sent!"
-          externalStatus={status === 'error' ? 'idle' : status}
-          classes="min-w-0"
-        />
+        <button type="submit" className="hud-btn" disabled={status === 'loading'}>
+          {status === 'loading' ? 'Sending…' : 'Send message →'}
+        </button>
         {status === 'error' && (
           <p className="text-xs text-secondary text-right">
             Something went wrong — try emailing directly at{' '}

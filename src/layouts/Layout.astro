@@ -1,4 +1,11 @@
 ---
+import "@fontsource-variable/inter";
+import "@fontsource/rajdhani/500.css";
+import "@fontsource/rajdhani/600.css";
+import "@fontsource/rajdhani/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
 import "../styles/global.css";
 
 interface Props {
@@ -9,7 +16,7 @@ interface Props {
 
 const {
   title = "Jordan Avelar",
-  description = "Full-Stack Developer & CS Graduate",
+  description = "Jordan Avelar — full-stack developer and Data Analyst at Statistics Canada. Side projects, open source and golf.",
   noindex = false,
 } = Astro.props;
 
@@ -37,7 +44,7 @@ const ogImageURL = new URL("/og-image.png", Astro.site);
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Jordan Avelar — Full-Stack Developer & CS Graduate" />
+    <meta property="og:image:alt" content="Jordan Avelar — full-stack developer and Data Analyst at Statistics Canada." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -48,7 +55,11 @@ const ogImageURL = new URL("/og-image.png", Astro.site);
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Jordan Avelar",
-      "jobTitle": "Full-Stack Developer",
+      "jobTitle": "Data Analyst",
+      "worksFor": {
+        "@type": "GovernmentOrganization",
+        "name": "Statistics Canada"
+      },
       "url": "https://jordan-avelar.com",
       "alumniOf": {
         "@type": "University",
@@ -63,15 +74,7 @@ const ogImageURL = new URL("/og-image.png", Astro.site);
     
     {!noindex && <link rel="canonical" href={canonicalURL} />}
 
-    <!-- Prevent flash of wrong theme -->
-    <script is:inline>
-      (function () {
-        const stored = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const theme = (stored === "dark" || stored === "light") ? stored : (prefersDark ? "dark" : "light");
-        document.documentElement.setAttribute("data-theme", theme);
-      })();
-    </script>
+    <meta name="theme-color" content="#0a0d0f" />
   </head>
 
   <body class="min-h-screen bg-background text-foreground overflow-x-hidden">
@@ -93,6 +96,14 @@ const ogImageURL = new URL("/og-image.png", Astro.site);
       document
         .querySelectorAll("[data-animate]")
         .forEach((el) => observer.observe(el));
+
+      // Easter egg: press G anywhere (outside a text field) for the practice green.
+      document.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() !== "g" || e.metaKey || e.ctrlKey || e.altKey) return;
+        const t = e.target as HTMLElement | null;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (location.pathname.replace(/\/$/, "") !== "/green") location.href = "/green/";
+      });
     </script>
   </body>
 </html>

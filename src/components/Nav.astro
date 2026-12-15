@@ -1,38 +1,90 @@
 ---
-import ThemeToggle from "./ThemeToggle.astro";
 import NavMenu from "./NavMenu";
+import Shard from "./hud/Shard.astro";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+  { href: "/#about", label: "About" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/dev-stack/", label: "Setup", match: "/dev-stack" },
+  { href: "/#contact", label: "Contact" },
+];
 ---
 
-<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:border focus:border-border focus:rounded-md focus:text-sm">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-background focus:text-foreground focus:border focus:border-border focus:text-sm">
   Skip to content
 </a>
 
-<header id="site-nav" class="fixed top-0 inset-x-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm transition-transform duration-300">
-  <nav class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-    <a href="/" class="font-semibold tracking-tight text-primary">
-      JA
-    </a>
+<header id="site-nav" class="site-nav">
+  <nav class="nav-inner" aria-label="Main">
+    <a href="/" class="wordmark" aria-label="Jordan Avelar, home">J<em>·</em>AVELAR</a>
 
-    <div class="flex items-center gap-1">
+    <div class="nav-links">
+      {links.map((l) => (
+        <a href={l.href} class:list={{ on: l.match && path === l.match }}>{l.label}</a>
+      ))}
+      <a href="/green/" class:list={["nav-shard", { on: path === "/green" }]} aria-label="Practice green (putting game)" title="Practice green">
+        <Shard size={26} icon />
+      </a>
+    </div>
+
+    <div class="nav-mobile">
+      <a href="/green/" class="nav-shard" aria-label="Practice green (putting game)"><Shard size={24} icon /></a>
       <NavMenu client:load />
-      <ThemeToggle />
     </div>
   </nav>
 </header>
 
+<style>
+  .site-nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    background: linear-gradient(to bottom, rgba(10, 13, 15, 0.92), rgba(10, 13, 15, 0.6));
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(38, 44, 51, 0.6);
+    transition: transform 0.3s;
+  }
+  .nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 60px;
+    padding: 0 clamp(18px, 3vw, 36px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .wordmark {
+    font: 700 17px/1 "Rajdhani", sans-serif;
+    letter-spacing: 0.22em;
+    color: var(--hud-ink);
+  }
+  .wordmark em { font-style: normal; color: var(--hud-gold); }
+  .nav-links { display: flex; align-items: center; gap: 28px; }
+  .nav-links a:not(.nav-shard) {
+    font: 500 11px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hud-dim);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.on { color: var(--hud-gold); }
+  .nav-shard { display: inline-flex; transition: transform 0.2s, filter 0.2s; }
+  .nav-shard:hover { transform: scale(1.15); filter: drop-shadow(0 0 8px rgba(220, 232, 255, 0.8)); }
+  .nav-mobile { display: none; align-items: center; gap: 6px; }
+  @media (max-width: 767px) {
+    .nav-links { display: none; }
+    .nav-mobile { display: flex; }
+  }
+</style>
+
 <script>
   const nav = document.getElementById("site-nav");
   let lastY = 0;
-
   window.addEventListener("scroll", () => {
     const y = window.scrollY;
-    if (y < 80) {
-      nav?.style.setProperty("transform", "translateY(0)");
-    } else if (y > lastY) {
-      nav?.style.setProperty("transform", "translateY(-100%)");
-    } else {
-      nav?.style.setProperty("transform", "translateY(0)");
-    }
+    if (y < 80 || y < lastY) nav?.style.setProperty("transform", "translateY(0)");
+    else nav?.style.setProperty("transform", "translateY(-100%)");
     lastY = y;
   }, { passive: true });
 </script>

@@ -1,78 +1,158 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Design Tokens ── */
+/*
+  HUD design tokens. The site is dark-only: a golf launch-monitor screen in an
+  original sci-fi game-menu style. See docs/superpowers/specs/2026-12-15-golf-hud-redesign-design.md
+*/
 :root {
-  --radial-hero-bg:  #d7d6d2;
-  --radial-hero-ink: #16161a;
-  --radial-hero-bubble: rgba(215, 214, 210, 0.4);
+  color-scheme: dark;
 
-  --color-background:           #fafafa;
-  --color-foreground:           #09090b;
-  --color-primary:              #18181b;
-  --color-primary-foreground:   #fafafa;
-  --color-secondary:            #3f3f46;
-  --color-secondary-foreground: #fafafa;
-  --color-accent:               #2563eb;
-  --color-accent-foreground:    #ffffff;
-  --color-muted:                #e8ecf0;
-  --color-muted-foreground:     #64748b;
-  --color-border:               #e4e4e7;
-  --color-input:                #e4e4e7;
-  --color-ring:                 #18181b;
-  --color-destructive:          #dc2626;
-  --color-destructive-foreground: #ffffff;
-}
+  /* HUD palette */
+  --hud-bg:      #0a0d0f;
+  --hud-panel:   #0e1216;
+  --hud-panel-2: #12161b;
+  --hud-line:    #262c33;
+  --hud-line-2:  #171c22;
+  --hud-ink:     #e7e9ec;
+  --hud-text:    #b9bfc8;
+  --hud-dim:     #8a929c;
+  --hud-faint:   #59616b;
+  --hud-gold:    #e9b949;  /* UI accent */
+  --hud-lime:    #c6f24e;  /* ball tracer / live */
+  --hud-ok:      #7fd99a;
+  --hud-shard:   #dce8ff;
 
-[data-theme="dark"] {
-  --radial-hero-bg:  #08080a;
-  --radial-hero-ink: #f3f2ef;
-  --radial-hero-bubble: rgba(8, 8, 10, 0.4);
+  /* Language colours for project stripes. Add more in src/config/site.ts too. */
+  --lang-python:     #9b7be0;
+  --lang-go:         #e9b949;
+  --lang-typescript: #6cc4f0;
+  --lang-javascript: #f0d96c;
+  --lang-other:      #8a929c;
 
-  --color-background:           #09090b;
-  --color-foreground:           #fafafa;
-  --color-primary:              #ffffff;
-  --color-primary-foreground:   #09090b;
-  --color-secondary:            #a1a1aa;
-  --color-secondary-foreground: #09090b;
-  --color-accent:               #2563eb;
-  --color-accent-foreground:    #ffffff;
-  --color-muted:                #27272a;
-  --color-muted-foreground:     #a1a1aa;
-  --color-border:               #3f3f46;
-  --color-input:                #3f3f46;
-  --color-ring:                 #ffffff;
+  /* Tailwind token mapping (kept so older utility classes still work) */
+  --color-background:           var(--hud-bg);
+  --color-foreground:           var(--hud-ink);
+  --color-primary:              var(--hud-ink);
+  --color-primary-foreground:   var(--hud-bg);
+  --color-secondary:            var(--hud-dim);
+  --color-secondary-foreground: var(--hud-bg);
+  --color-accent:               var(--hud-gold);
+  --color-accent-foreground:    var(--hud-bg);
+  --color-muted:                var(--hud-panel-2);
+  --color-muted-foreground:     var(--hud-dim);
+  --color-border:               var(--hud-line);
+  --color-input:                var(--hud-line);
+  --color-ring:                 var(--hud-gold);
   --color-destructive:          #ef4444;
   --color-destructive-foreground: #ffffff;
 }
 
 /* ── Base ── */
 html {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: "Inter", sans-serif;
+  background-color: var(--hud-bg);
+  color: var(--hud-ink);
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
   scroll-behavior: smooth;
-  transition: background-color 0.2s ease, color 0.2s ease;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+  scrollbar-color: var(--hud-line) transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   @apply antialiased;
+  background-color: var(--hud-bg);
 }
 
-::-webkit-scrollbar {
-  width: 6px;
+/* Faint HUD grid behind every page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
-  border-radius: 3px;
+
+::selection { background: var(--hud-gold); color: var(--hud-bg); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: var(--hud-line); border-radius: 3px; }
+
+:focus-visible { outline: 1px solid var(--hud-gold); outline-offset: 3px; }
+
+/* ── HUD building blocks ── */
+@layer components {
+  .font-display { font-family: "Rajdhani", "Inter Variable", sans-serif; }
+  .font-hudmono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  /* Gold corner brackets on a panel */
+  .hud-brk { position: relative; }
+  .hud-brk::before,
+  .hud-brk::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--hud-gold);
+    pointer-events: none;
+  }
+  .hud-brk::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+  .hud-brk::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+
+  /* Small gold label with a leading rule */
+  .hud-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 11px/1.2 "JetBrains Mono", monospace;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--hud-gold);
+  }
+  .hud-eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--hud-gold); flex: none; }
+
+  .hud-h2 {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hud-ink);
+    margin-top: 12px;
+  }
+
+  .hud-label {
+    font: 500 10px/1.3 "JetBrains Mono", monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hud-dim);
+  }
+
+  .hud-panel { background: var(--hud-panel); border: 1px solid var(--hud-line); }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(12, 15, 18, 0.9);
+    border: 1px solid var(--hud-line);
+    color: var(--hud-ink);
+    font: 600 13px/1 "Rajdhani", sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .hud-btn:hover { border-color: var(--hud-gold); color: var(--hud-gold); }
+  .hud-btn:disabled { opacity: 0.5; cursor: default; }
 }
 
 /* ── Scroll animations ── */
@@ -81,52 +161,10 @@ body {
   transform: translateY(20px);
   transition: opacity 0.6s ease var(--delay, 0ms), transform 0.6s ease var(--delay, 0ms);
 }
-
-[data-animate].in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
+[data-animate].in-view { opacity: 1; transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-animate] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* ── Chevron bounce ── */
-@keyframes bounce-chevron {
-  from { transform: translateY(0); }
-  to   { transform: translateY(6px); }
-}
-
-.animate-bounce-chevron {
-  animation: bounce-chevron 1.5s ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-bounce-chevron {
-    animation: none;
-  }
-}
-
-/* ── Hero text entrance stagger ── */
-.hero-child {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.5s ease var(--delay, 0ms), transform 0.5s ease var(--delay, 0ms);
-}
-
-.hero-text-visible .hero-child {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-child {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  html { scroll-behavior: auto; }
+  [data-animate] { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }

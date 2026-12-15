@@ -1,16 +1,28 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Nav from "../components/Nav.astro";
+import Shard from "../components/hud/Shard.astro";
 ---
 
 <Layout title="404 - Page Not Found — Jordan Avelar" noindex>
   <Nav />
 
-  <main id="main-content" class="max-w-5xl mx-auto px-6 pt-32 pb-24 text-center space-y-6">
-    <h1 class="text-2xl font-medium">404 - Page Not Found</h1>
-    <p class="text-base text-secondary max-w-md mx-auto leading-relaxed">
-      The page you're looking for doesn't exist or may have moved.
-    </p>
-    <a href="/" class="inline-block text-accent hover:underline underline-offset-4">Back to home</a>
+  <main id="main-content" class="oob">
+    <Shard size={88} />
+    <div class="hud-eyebrow">Error 404 · Out of bounds</div>
+    <h1 class="hud-h2">That shot went OB</h1>
+    <p>The page you're looking for doesn't exist or may have moved. Take a drop and play on.</p>
+    <div class="btns">
+      <a class="hud-btn" href="/">Take a drop · Home</a>
+      <a class="hud-btn" href="/green/">Practice green</a>
+    </div>
   </main>
 </Layout>
+
+<style>
+  .oob { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 100px 18px 60px; text-align: center; }
+  .oob .hud-eyebrow { margin-top: 12px; }
+  .oob .hud-eyebrow::before { display: none; }
+  p { font: 15px/1.6 "Inter Variable", sans-serif; color: var(--hud-text); max-width: 420px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+</style>

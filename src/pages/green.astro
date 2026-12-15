@@ -1,0 +1,331 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+---
+
+<Layout
+  title="Practice Green — Jordan Avelar"
+  description="A small putting game on Jordan Avelar's site. Drag back from the ball and let go; putts break with the slope."
+>
+  <Nav />
+  <main id="main-content" class="green-page">
+    <h1 class="sr-only">Practice green, a putting game</h1>
+    <div class="stage" id="stage">
+      <canvas id="green-canvas" aria-label="Putting green. Drag back from the ball and release to putt."></canvas>
+
+      <div class="panel title hud-brk">
+        <div class="hud-eyebrow">Practice green</div>
+        <div class="hole" id="g-hole">Hole 01</div>
+        <p>Drag back from the ball, let go to putt.</p>
+      </div>
+
+      <dl class="panel read hud-brk" aria-live="polite">
+        <div class="row"><dt>To pin</dt><dd id="g-dist">—</dd></div>
+        <div class="row"><dt>Slope here</dt><dd id="g-slope">—</dd></div>
+        <div class="row"><dt>Strokes</dt><dd class="a" id="g-strokes">0</dd></div>
+        <div class="row"><dt>Best</dt><dd id="g-best">—</dd></div>
+      </dl>
+
+      <div class="panel meter hud-brk">
+        <div class="ml"><span>Power</span><span id="g-pct">0%</span></div>
+        <div class="bar"><i id="g-bar"></i></div>
+      </div>
+
+      <div class="btns">
+        <button class="hud-btn" id="g-next" type="button">Next hole</button>
+        <a class="hud-btn" href="/">← Back</a>
+      </div>
+
+      <div class="win" id="g-win" hidden>
+        <div class="wc hud-brk">
+          <div class="wt" id="g-win-t">In the cup</div>
+          <div class="ws" id="g-win-s"></div>
+          <div class="wb">
+            <button class="hud-btn" id="g-win-next" type="button">Next hole</button>
+            <button class="hud-btn" id="g-win-replay" type="button">Replay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="legend">
+      <span><i class="dot"></i> Dots flow downhill, faster where it's steeper</span>
+      <span><i class="band"></i> Lines are contours, one every <b id="g-contour">¼ inch</b> of height</span>
+    </p>
+  </main>
+</Layout>
+
+<style>
+  .green-page { padding-top: 60px; }
+  .stage { position: relative; height: calc(100svh - 60px - 44px); min-height: 520px; overflow: hidden; border-bottom: 1px solid var(--hud-line-2); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; display: block; }
+  .panel { position: absolute; z-index: 3; background: rgba(12, 15, 18, .88); border: 1px solid var(--hud-line); padding: 12px 14px; pointer-events: none; }
+  .title { left: clamp(14px, 3vw, 36px); top: 20px; }
+  .hole { font: 700 38px/.95 "Rajdhani", sans-serif; letter-spacing: .04em; text-transform: uppercase; margin-top: 6px; color: var(--hud-ink); }
+  .title p { font: 13px "Inter Variable", sans-serif; color: var(--hud-dim); margin-top: 6px; }
+  .read { right: clamp(14px, 3vw, 36px); top: 20px; width: 210px; }
+  .read .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #191e24; font: 11px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .read .row:last-child { border: 0; }
+  .read dt { color: var(--hud-dim); }
+  .read dd { color: var(--hud-ink); font-weight: 600; }
+  .read dd.a { color: var(--hud-gold); }
+  .meter { left: clamp(14px, 3vw, 36px); bottom: 24px; width: 260px; }
+  .ml { display: flex; justify-content: space-between; font: 10px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--hud-dim); text-transform: uppercase; }
+  .bar { height: 6px; background: #1a1f25; margin-top: 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--hud-lime), var(--hud-gold)); }
+  .btns { position: absolute; z-index: 3; right: clamp(14px, 3vw, 36px); bottom: 24px; display: flex; gap: 8px; }
+  .win { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(5, 7, 9, .72); padding: 20px; }
+  .win[hidden] { display: none; }
+  .wc { background: #0e1115; border: 1px solid var(--hud-line); padding: 26px 30px; text-align: center; width: 100%; max-width: 360px; }
+  .wt { font: 700 42px "Rajdhani", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-gold); }
+  .ws { font: 11px "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--hud-dim); margin-top: 6px; text-transform: uppercase; }
+  .wb { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; align-items: center; min-height: 44px; padding: 10px 18px; font: 10px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--hud-dim); }
+  .legend b { color: var(--hud-ink); font-weight: 500; }
+  .legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .legend .dot { width: 4px; height: 4px; background: #a0f0b4; }
+  .legend .band { width: 14px; height: 1px; background: rgba(160, 240, 180, .5); }
+
+  @media (max-width: 767px) {
+    .stage { height: calc(100svh - 60px - 64px); }
+    .title { padding: 8px 10px; top: 12px; }
+    .title .hud-eyebrow, .title p { display: none; }
+    .hole { font-size: 26px; margin: 0; }
+    .read { width: 160px; padding: 6px 10px; top: 12px; }
+    .read .row { font-size: 9.5px; padding: 4px 0; }
+    .meter { left: 14px; right: 14px; width: auto; bottom: 72px; }
+    .btns { left: 14px; right: 14px; bottom: 14px; }
+    .btns > * { flex: 1; }
+  }
+</style>
+
+<script>
+  import { PHYS, makeGreen, rng, slope, height, step, strike, type Ball, type Green, type Vec } from "../lib/putting/physics";
+
+  const stage = document.getElementById("stage")!;
+  const cv = document.getElementById("green-canvas") as HTMLCanvasElement;
+  const ctx = cv.getContext("2d")!;
+  const $ = (id: string) => document.getElementById(id)!;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const BEST_KEY = "practice-green-best";
+  const MAX_PULL_PX = 170;
+  // Contour spacing is picked per hole (⅛, ¼, ½ or 1 inch) so there are roughly 8–16 bands.
+  const CONTOUR_STEPS_IN = [0.125, 0.25, 0.5, 1];
+  let contourFt = 0.25 / 12;
+
+  let W = 0, H = 0, dpr = 1, ppf = 30; // canvas px, device ratio, pixels per foot
+  let green: Green, ball: Ball, cup: Vec, seed = 1, holeNo = 1, strokes = 0;
+  let state: "ready" | "rolling" | "sunk" = "ready";
+  let drag: Vec | null = null;
+  let trail: Vec[] = [];
+  let dots: { x: number; y: number; life: number }[] = [];
+  let terrain: HTMLCanvasElement | null = null;
+  let best: number | null = Number(localStorage.getItem(BEST_KEY)) || null;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ppf = Math.max(18, Math.min(32, W / 40));
+  }
+
+  function newHole(s: number) {
+    seed = s;
+    resize();
+    const r = rng(seed);
+    const gw = W / ppf, gh = H / ppf;
+    green = makeGreen(gw, gh, r);
+    const phone = W < 640;
+    // Cup in the upper area, ball lower, 10–28 ft apart.
+    for (let tries = 0; tries < 40; tries++) {
+      cup = { x: gw * (phone ? 0.3 + r() * 0.4 : 0.5 + r() * 0.3), y: gh * (0.25 + r() * 0.2) };
+      ball = { x: gw * (phone ? 0.25 + r() * 0.5 : 0.15 + r() * 0.3), y: gh * (0.62 + r() * 0.16), vx: 0, vy: 0 };
+      const d = Math.hypot(cup.x - ball.x, cup.y - ball.y);
+      if (d >= 10 && d <= 28) break;
+      if (phone && d >= 7 && d <= 22) break;
+    }
+    strokes = 0; state = "ready"; trail = []; drag = null;
+    dots = Array.from({ length: Math.round((W * H) / 9000) }, () => ({ x: r() * gw, y: r() * gh, life: r() }));
+    terrain = renderTerrain();
+    $("g-hole").textContent = `Hole ${String(holeNo).padStart(2, "0")}`;
+    $("g-strokes").textContent = "0";
+    $("g-best").textContent = best ? String(best) : "—";
+    ($("g-win") as HTMLElement).hidden = true;
+    updateReadout();
+  }
+
+  /** Static layer: shaded height bands and contour lines, from the same height field the ball uses. */
+  function renderTerrain(): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    const cell = 2; // px per sample
+    const cw = Math.ceil(W / cell), ch = Math.ceil(H / cell);
+    c.width = cw; c.height = ch;
+    const g = c.getContext("2d")!;
+    const img = g.createImageData(cw, ch);
+    const band = new Int32Array(cw * ch);
+    let lo = Infinity, hi = -Infinity;
+    const hs = new Float32Array(cw * ch);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const z = height(green, (i * cell) / ppf, (j * cell) / ppf);
+      hs[j * cw + i] = z; lo = Math.min(lo, z); hi = Math.max(hi, z);
+    }
+    const rangeIn = (hi - lo) * 12;
+    const stepIn = CONTOUR_STEPS_IN.find((st) => rangeIn / st <= 16) ?? 1;
+    contourFt = stepIn / 12;
+    const label = { 0.125: "⅛", 0.25: "¼", 0.5: "½", 1: "1" }[stepIn as 0.125 | 0.25 | 0.5 | 1];
+    $("g-contour").textContent = `${label} inch`;
+    for (let k = 0; k < hs.length; k++) band[k] = Math.floor(hs[k] / contourFt);
+    const cx = (cup.x * ppf) / cell, cy = (cup.y * ppf) / cell, maxD = Math.hypot(cw, ch) * 0.7;
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const k = j * cw + i;
+      const t = hi > lo ? (hs[k] - lo) / (hi - lo) : 0.5; // 0 low … 1 high
+      const vign = Math.min(1, Math.hypot(i - cx, j - cy) / maxD);
+      let r = 12 + t * 10, gr = 34 + t * 22, b = 22 + t * 8;
+      const fade = 1 - vign * 0.55; r *= fade; gr *= fade; b *= fade;
+      const edge = (i > 0 && band[k] !== band[k - 1]) || (j > 0 && band[k] !== band[k - cw]);
+      if (edge) { r += 16; gr += 52; b += 32; }
+      img.data[k * 4] = r; img.data[k * 4 + 1] = gr; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  const ARROWS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
+  function updateReadout() {
+    const d = Math.hypot(ball.x - cup.x, ball.y - cup.y);
+    $("g-dist").textContent = state === "sunk" ? "IN" : `${d.toFixed(1)} FT`;
+    const s = slope(green, ball.x, ball.y), m = Math.hypot(s.x, s.y);
+    const ang = Math.atan2(-s.y, -s.x); // downhill direction on screen
+    $("g-slope").textContent = `${(m * 100).toFixed(1)}% ${ARROWS[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8]}`;
+  }
+
+  const toFt = (e: PointerEvent): Vec => {
+    const b = cv.getBoundingClientRect();
+    return { x: (e.clientX - b.left) / ppf, y: (e.clientY - b.top) / ppf };
+  };
+  cv.addEventListener("pointerdown", (e) => {
+    if (state !== "ready") return;
+    const p = toFt(e);
+    if (Math.hypot(p.x - ball.x, p.y - ball.y) * ppf > 56) return;
+    drag = p; e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+  });
+  cv.addEventListener("pointermove", (e) => { if (drag) drag = toFt(e); });
+  const release = () => {
+    if (!drag) return;
+    const pull = { x: drag.x - ball.x, y: drag.y - ball.y };
+    drag = null; setPower(0);
+    if (Math.hypot(pull.x, pull.y) * ppf < 8) return;
+    const v = strike(pull, MAX_PULL_PX / ppf);
+    ball.vx = v.x; ball.vy = v.y;
+    strokes++; $("g-strokes").textContent = String(strokes);
+    trail = [{ x: ball.x, y: ball.y }]; state = "rolling";
+  };
+  cv.addEventListener("pointerup", release);
+  cv.addEventListener("pointercancel", () => { drag = null; setPower(0); });
+
+  function setPower(p: number) {
+    ($("g-bar") as HTMLElement).style.width = `${p}%`;
+    $("g-pct").textContent = `${p}%`;
+  }
+
+  function onSunk() {
+    state = "sunk";
+    if (!best || strokes < best) { best = strokes; localStorage.setItem(BEST_KEY, String(best)); }
+    $("g-best").textContent = String(best);
+    $("g-win-t").textContent = strokes === 1 ? "Hole in one" : "In the cup";
+    $("g-win-s").textContent = `${strokes} ${strokes === 1 ? "stroke" : "strokes"} · hole ${String(holeNo).padStart(2, "0")}`;
+    setTimeout(() => { ($("g-win") as HTMLElement).hidden = false; }, 450);
+  }
+
+  const nextHole = () => { holeNo++; newHole((Math.random() * 1e9) | 0); };
+  $("g-next").addEventListener("click", nextHole);
+  $("g-win-next").addEventListener("click", nextHole);
+  $("g-win-replay").addEventListener("click", () => newHole(seed));
+
+  let last = performance.now();
+  function frame(now: number) {
+    const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+
+    if (state === "rolling") {
+      const st = step(ball, green, cup, dt);
+      trail.push({ x: ball.x, y: ball.y }); if (trail.length > 600) trail.shift();
+      if (st === "sunk") onSunk();
+      else if (st === "stopped") state = "ready";
+      updateReadout();
+    }
+    if (drag) {
+      const p = Math.round(Math.min(Math.hypot(drag.x - ball.x, drag.y - ball.y) * ppf / MAX_PULL_PX, 1) * 100);
+      setPower(p);
+    }
+    draw(now / 1000, dt);
+    requestAnimationFrame(frame);
+  }
+
+  function draw(t: number, dt: number) {
+    ctx.clearRect(0, 0, W, H);
+    if (terrain) { ctx.imageSmoothingEnabled = true; ctx.drawImage(terrain, 0, 0, W, H); }
+
+    // Flow dots: move straight downhill, speed proportional to the local slope.
+    if (!reduceMotion) {
+      for (const d of dots) {
+        const s = slope(green, d.x, d.y), m = Math.hypot(s.x, s.y);
+        d.x -= s.x * 60 * dt; d.y -= s.y * 60 * dt; d.life += dt * 0.25;
+        if (d.life > 1 || d.x < 0 || d.y < 0 || d.x > green.w || d.y > green.h) { d.x = Math.random() * green.w; d.y = Math.random() * green.h; d.life = 0; }
+        const a = Math.sin(d.life * Math.PI) * (0.25 + 0.6 * Math.min(1, m / PHYS.MAX_SLOPE));
+        ctx.fillStyle = `rgba(160,240,180,${a.toFixed(3)})`;
+        ctx.fillRect(d.x * ppf - 1, d.y * ppf - 1, 2, 2);
+      }
+    }
+
+    // Cup and rings.
+    const cx = cup.x * ppf, cy = cup.y * ppf, cr = PHYS.CUP_R * ppf;
+    ctx.save();
+    ctx.strokeStyle = "#e9b949"; ctx.lineWidth = 1; ctx.globalAlpha = 0.9;
+    ctx.setLineDash([3, 6]); ctx.lineDashOffset = reduceMotion ? 0 : -t * 12;
+    ctx.beginPath(); ctx.arc(cx, cy, cr + 32, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = "#e7e9ec";
+    ctx.beginPath(); ctx.arc(cx, cy, cr + 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = "#030504";
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#e9b949"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = "500 10px 'JetBrains Mono', monospace"; ctx.fillStyle = "#e9b949";
+    ctx.fillText("PIN", cx + cr + 38, cy - 4);
+    ctx.restore();
+
+    // Ball path.
+    if (trail.length > 1) {
+      ctx.beginPath(); ctx.moveTo(trail[0].x * ppf, trail[0].y * ppf);
+      for (const p of trail) ctx.lineTo(p.x * ppf, p.y * ppf);
+      ctx.strokeStyle = "rgba(198,242,78,.75)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Aim line (straight; the break is for you to read).
+    if (drag) {
+      const dx = ball.x - drag.x, dy = ball.y - drag.y, d = Math.hypot(dx, dy) || 1;
+      const len = Math.min(d * ppf, MAX_PULL_PX) * 1.8;
+      ctx.setLineDash([5, 7]); ctx.strokeStyle = "#c6f24e"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ball.x * ppf, ball.y * ppf);
+      ctx.lineTo(ball.x * ppf + (dx / d) * len, ball.y * ppf + (dy / d) * len); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Ball.
+    if (state !== "sunk") {
+      ctx.save();
+      ctx.shadowColor = "rgba(220,232,255,.8)"; ctx.shadowBlur = 14; ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(ball.x * ppf, ball.y * ppf, Math.max(6, PHYS.BALL_R * ppf), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => { if (state !== "rolling") newHole(seed); }, 200);
+  });
+
+  newHole((Math.random() * 1e9) | 0);
+  requestAnimationFrame(frame);
+</script>
