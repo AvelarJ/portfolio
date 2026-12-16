@@ -1,0 +1,76 @@
+# Update the Handicap and Latest round tiles after a round.
+# Run it from the Actions tab (or the GitHub mobile app): Actions → Update golf stats → Run workflow.
+# It rewrites src/data/golf.json, commits to main, then starts the deploy.
+# Numbers come from Jordan's Golf Canada Score Centre, typed in by hand: Golf Canada has
+# no public API and the private one needs a login, so no password is stored here.
+
+name: Update golf stats
+
+on:
+  workflow_dispatch:
+    inputs:
+      handicap:
+        description: "Handicap Index (e.g. 14.1, or +0.4)"
+        required: true
+        type: string
+      score:
+        description: "Latest round score (e.g. 87)"
+        required: true
+        type: string
+      played:
+        description: "Date played, YYYY-MM-DD (optional)"
+        required: false
+        type: string
+      course:
+        description: "Course (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: write   # commit golf.json
+  actions: write    # start the deploy workflow
+
+concurrency: golf-stats
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Inputs go through env vars, never straight into the script, and are validated there.
+      - name: Update src/data/golf.json
+        env:
+          HANDICAP: ${{ inputs.handicap }}
+          SCORE: ${{ inputs.score }}
+          PLAYED: ${{ inputs.played }}
+          COURSE: ${{ inputs.course }}
+        run: node scripts/update-golf.mjs
+
+      - name: Commit and push
+        id: commit
+        run: |
+          git add src/data/golf.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed, skipping commit and deploy."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(golf): update handicap and latest round"
+          git push origin main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN don't trigger other workflows, so start the deploy directly.
+      - name: Deploy
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

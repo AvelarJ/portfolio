@@ -2,6 +2,8 @@
 // Anything marked PLACEHOLDER needs a real value before this branch ships.
 // See docs/superpowers/specs/2026-12-15-golf-hud-redesign-design.md
 
+import golf from "../data/golf.json";
+
 export const PROFILE = {
   name: "Jordan Avelar",
   role: "Full-stack developer",
@@ -17,17 +19,24 @@ export const PROFILE = {
 /**
  * Golf numbers shown in the hero's stats bar.
  *
- * `handicap` and `latestRound` are entered by hand for now. The plan is to pull
- * both from Golf Canada (see the spec's "Future integrations"); `syncNote` is the
- * hover tip shown on those tiles until then. `carry` only feeds the label next
- * to the landing target; launch-monitor data could replace it later.
+ * `handicap` and `latestRound` live in src/data/golf.json, copied by hand from the
+ * Golf Canada Score Centre. Update them from GitHub: Actions → "Update golf stats".
+ * (Golf Canada has no public API; see the redesign notes.) `carry` only feeds the
+ * label next to the landing target; launch-monitor data could replace it later.
  */
 export const GOLF = {
-  handicap: { value: 14.1, source: "manual" as const },
-  latestRound: { value: 87, source: "manual" as const },
+  handicap: { value: golf.handicap, source: "golf-canada" as const },
+  latestRound: { value: golf.latestRound, played: golf.played, course: golf.course, source: "golf-canada" as const },
   carry: { value: 275, unit: "YD", source: "manual" as const },
-  syncNote: "Entered by hand for now. I'm looking into Golf Canada's API to pull this in automatically.",
+  updated: golf.updated,
 };
+
+/** "+1.2" for plus handicaps, otherwise one decimal. */
+export const formatHandicap = (h: number) => (h < 0 ? `+${Math.abs(h).toFixed(1)}` : h.toFixed(1));
+
+/** "Oct 8, 2026" from "2026-10-08" (dates are calendar days, so format in UTC). */
+export const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /** "Now building" bar on the homepage. Set `active: false` to hide it. */
 export const NOW_BUILDING = {

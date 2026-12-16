@@ -89,7 +89,7 @@ Dark only. The light/dark toggle was removed on purpose (`ThemeToggle.astro` del
    - Name, role, short bio (Statistics Canada, side projects, open source, golf).
    - **Shot log** (top right, desktop ≥1024px): first five GitHub projects with language stripe, language code and a golf club (*extra*, just for fun).
    - **Shard button** (bottom right): hover shows "Practice green". Clicking drops the ball into a cup, then goes to `/green` (skipped with reduced motion or modifier-click).
-   - **Stats bar:** Latest round, Projects (live count), Stack (from GitHub languages), Handicap, Currently (Statistics Canada · building side projects). **Latest round** and **Handicap** have an ⓘ hover/focus tip: "Entered by hand for now. I'm looking into Golf Canada's API to pull this in automatically." (`GOLF.syncNote`; tapping the tile shows it on phones.)
+   - **Stats bar:** Latest round, Projects (live count), Stack (from GitHub languages), Handicap, Currently (Statistics Canada · building side projects). **Latest round** and **Handicap** have an ⓘ hover/focus tip: "Entered by hand for now. I'm looking into Golf Canada's API to pull this in automatically." (tapping the tile shows it on phones). The tips now say the numbers come from the Golf Canada Score Centre and show when they were last updated (§8.1).
    - The label beside the landing target uses `GOLF.carry` (275 yd).
 2. **About:** two paragraphs, *extra* **Practice log** (GitHub contribution grid, `src/components/hud/ActivityGrid.astro`), a dossier panel and the **career timeline** ("round history"; the latest entry glows).
 3. **Projects:** *extra* **Now building** panel (name + one-line blurb, no percentage), the World Cup Penalty Dashboard card, GitHub project cards (`src/components/ProjectCard.astro`: language, stars if >0, last updated, club) and an *extra* dashed **"Slot open"** card.
@@ -122,7 +122,7 @@ Dark only. The light/dark toggle was removed on purpose (`ThemeToggle.astro` del
 | Featured repos | `src/config/projects.ts` → `FEATURED_REPOS` | Fetched at build time (`src/lib/github.ts`). `GITHUB_TOKEN` env var is optional (raises the rate limit) |
 | Friendly repo names | `src/config/projects.ts` → `DISPLAY_NAMES` | e.g. `aiagent` → "AI Agent" |
 | Profile, links, employer | `src/config/site.ts` → `PROFILE` | |
-| Golf stats | `src/config/site.ts` → `GOLF` | `handicap`, `latestRound`, `carry`, `syncNote`. Each value has a `source` field ready for real integrations |
+| Golf stats | `src/data/golf.json` (handicap, latest round) → `GOLF` in `src/config/site.ts` | Update with the "Update golf stats" workflow (§8.1). `carry` stays in `site.ts` |
 | Now building | `src/config/site.ts` → `NOW_BUILDING` | `active: false` hides it |
 | Career timeline | `src/config/site.ts` → `EXPERIENCE` | Moved out of the page |
 | Non-GitHub projects | `src/config/site.ts` → `EXTRA_PROJECTS` | Penalty Dashboard lives here |
@@ -176,10 +176,18 @@ Still open:
 ## 8. Future integrations (not now, planned)
 
 ### 8.1 Golf Canada: handicap and latest round
-Goal: the **Handicap** and **Latest round** tiles show Jordan's real Handicap Index and most recent score, and update on their own. Jordan is looking into Golf Canada's API for this.
-- **Needs research first:** whether Golf Canada (Score Centre) offers an API, feed or export. Don't scrape behind a login, and keep credentials out of the repo and the client.
-- **Shape it would take:** a build-time fetch (like the GitHub data) that writes `GOLF.handicap` and `GOLF.latestRound` as `{ value, source: "golf-canada", updatedAt }` (latest round could also carry course and date for the tip). Once live, change or drop `GOLF.syncNote` so the tooltip says where the number comes from. CI already rebuilds on every push to `main`; a scheduled rebuild (a GitHub Actions `schedule:` trigger) would keep it fresh.
-- **Fallback:** keep the manual value in `site.ts` whenever the fetch fails, and show "updated <date>" under the tile once it's real.
+
+**Findings (2026-12-15).** Golf Canada has no public API. The Score Centre (`scg.golfcanada.ca`) is an Angular app backed by a private API: it gets a login token from `/connect/token`, then calls `api/members/<id>/getSnapshot` (Handicap Index + recent rounds), `api/scores/getHistory` and `api/members/<id>/getHandicapHistory`. Without a login, `getSnapshot` returns 401.
+
+**Decision: entered by hand through a GitHub Action, not automated.** Automating would mean storing Jordan's Golf Canada password in GitHub (there are no read-only keys), depending on an undocumented API that can change without notice, and possibly breaking Golf Canada's terms. Instead:
+
+- The numbers live in `src/data/golf.json` (`handicap`, `latestRound`, optional `played` and `course`, `updated`).
+- **Actions → "Update golf stats" → Run workflow** (works from the GitHub mobile app). Inputs: Handicap Index (`14.1`, or `+0.4` for plus handicaps), score, optional date played and course.
+- `.github/workflows/update-golf-stats.yml` runs `scripts/update-golf.mjs` (validates every input), commits `golf.json` to `main`, then starts `deploy.yml` itself (pushes made by a workflow don't trigger other workflows).
+- Locally: `node scripts/update-golf.mjs 14.1 87 2026-10-08 "Course name"`.
+- The ⓘ tooltips say the numbers come from the Score Centre and show the "Updated" date, plus when and where the round was played if given.
+
+**If it ever becomes automatic:** ask Golf Canada about API access for a personal site. A scheduled job could then write the same `golf.json`, and nothing else on the site would need to change.
 
 ### 8.2 Launch-monitor data import
 Goal: the hero's numbers (carry, ball speed and more) and possibly a real tracer come from Jordan's own sessions.

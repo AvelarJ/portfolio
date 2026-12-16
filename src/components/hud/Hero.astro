@@ -2,7 +2,7 @@
 // Homepage hero: a golf launch-monitor screen in the HUD style.
 // Static SVG + CSS animation; the only JS is the shard click animation.
 import Shard from "./Shard.astro";
-import { CLUBS, GOLF, PROFILE, languageCode, languageColor } from "../../config/site";
+import { CLUBS, GOLF, PROFILE, formatDate, formatHandicap, languageCode, languageColor } from "../../config/site";
 import type { Project } from "../../lib/github";
 
 interface Props {
@@ -15,6 +15,16 @@ const langs = [...new Set(projects.map((p) => p.language).filter(Boolean))] as s
 const stackLabel = langs.slice(0, 2).map(languageCode).join("/") || "—";
 const two = (n: number) => String(n).padStart(2, "0");
 const year = new Date().getFullYear();
+
+// Tooltips on the golf tiles: where the numbers come from and how fresh they are.
+const updated = `Updated ${formatDate(GOLF.updated)}.`;
+const { played, course } = GOLF.latestRound;
+const roundTip = [
+  played || course ? `Played${course ? ` at ${course}` : ""}${played ? ` on ${formatDate(played)}` : ""}.` : "",
+  "From my Golf Canada Score Centre.",
+  updated,
+].filter(Boolean).join(" ");
+const hcpTip = `Handicap Index from my Golf Canada Score Centre. ${updated}`;
 
 // Tracer: tee (bottom left) → landing target. Keep in sync with .ball-dot offset-path.
 const TRACER = "M 150 560 Q 500 -40 800 420";
@@ -102,12 +112,12 @@ const APEX = { x: 530, y: 220 };
 
     <dl class="tiles">
       <div class="tile hl has-tip" tabindex="0" aria-describedby="tip-round">
-        <dt>Latest round <span class="tip-i" aria-hidden="true">i</span></dt><dd>{GOLF.latestRound.value}<span class="tip" role="tooltip" id="tip-round">{GOLF.syncNote}</span></dd>
+        <dt>Latest round <span class="tip-i" aria-hidden="true">i</span></dt><dd>{GOLF.latestRound.value}<span class="tip" role="tooltip" id="tip-round">{roundTip}</span></dd>
       </div>
       <div class="tile"><dt>Projects</dt><dd>{two(projects.length)}</dd></div>
       <div class="tile"><dt>Stack</dt><dd>{stackLabel}</dd></div>
       <div class="tile has-tip" tabindex="0" aria-describedby="tip-hcp">
-        <dt>Handicap <span class="tip-i" aria-hidden="true">i</span></dt><dd>{GOLF.handicap.value.toFixed(1)}<span class="tip" role="tooltip" id="tip-hcp">{GOLF.syncNote}</span></dd>
+        <dt>Handicap <span class="tip-i" aria-hidden="true">i</span></dt><dd>{formatHandicap(GOLF.handicap.value)}<span class="tip" role="tooltip" id="tip-hcp">{hcpTip}</span></dd>
       </div>
       <div class="tile"><dt>Currently</dt><dd class="txt">{PROFILE.employer}<br /><i>● Building side projects</i></dd></div>
     </dl>
